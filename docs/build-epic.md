@@ -261,3 +261,5 @@ Prototype-only content stays in `design/`.
   iconset, `.icns`, `brand-mark.png` and preview; updated README, license and
   THIRD_PARTY_NOTICES; refreshed 38 px wizard screenshot, installed assets
   (cmp 0) and committed.
+- 2026-12-20: reduced the reshaped M inside the tile from 680 → 620 px wide
+  for a little more margin. Rebuilt every icon raster and installed the set.
