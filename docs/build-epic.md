@@ -70,7 +70,7 @@ Prototype-only content stays in `design/`.
 | ID | Task | State |
 |---|---|---|
 | C1 | Install script copies panel + bundled helper; user-level config; single admin step. | Done in build tree — official plugin folder now contains the engine; installer syntax updated |
-| C2 | Signed/notarised installer or package with GPL notices/source pointer. | Partial — helper is Developer ID signed, notarized + stapled (`Notarized Developer ID`, Gatekeeper accepted); notices included; source-fork publication + public installer packaging pending |
+| C2 | Signed/notarised installer or package with GPL notices/source pointer. | Partial — helper is Developer ID signed, notarized + stapled (`Notarized Developer ID`, Gatekeeper accepted); notices included; source repos published at `muen-dev/mlv-bridge` + `muen-dev/MLV-App` branch `resolve-bridge`; public installer packaging + clean-machine test pending |
 | C3 | README, screenshots, install/test instructions for external testers. | Done — README rewritten with v0.3 workflow + Resolve evidence screenshots |
 | C4 | Run validation in Resolve 21.1 with card clips and capture evidence. | Done — live run imported both M19 ProRes clips; Go to Edit page verified |
 
@@ -140,9 +140,9 @@ Prototype-only content stays in `design/`.
 - Advanced verification: generated receipt reached MLV App with focusPixels=2,
   badPixels=2, chromaSmooth=3, dualIso=1, darkFrameEnabled=2; live engine
   full fingerprint confirmed fields reached the pipeline.
-- Remaining before public distribution: publish the MLV App `resolve-bridge`
-  source fork, package the public installer, and run it from a clean machine
-  (C2). Developer ID signing, notarization + stapling are complete.
+- Remaining before public distribution: package the public installer and run it
+  from a clean machine (C2). Developer ID signing, notarization + stapling and
+  source publication are complete.
 - 2026-12-19 21:14: helper signed with `Developer ID Application: THUY QUANG PHAM
   (4Q6GC57QG4)`; `codesign --verify --deep --strict` passes, TeamIdentifier
   4Q6GC57QG4, hardened runtime, timestamped; signed helper installed into the
@@ -161,3 +161,6 @@ Prototype-only content stays in `design/`.
   Installed the stapled helper into the Resolve plugin and clean-env smoke test
   passed (thumbnail 1280×720 → 480×270). `install.command` now uses `ditto`
   when copying the bundle so the stapled ticket is preserved.
+- 2026-12-20: created public bridge repo `muen-dev/mlv-bridge` (initial commit
+  `10d4cf2`, v0.3 status commit `d202c0b`) and public source fork
+  `muen-dev/MLV-App`, pushing branch `resolve-bridge` at `57fb4f2`.
