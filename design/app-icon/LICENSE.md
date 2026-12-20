@@ -28,8 +28,9 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
 - Replaced the object-separated/highlighted fill with one continuous angular
   green → gold → red gradient at the Resolve-matched M proportion.
 - Replaced the raster-traced outline with the user-supplied SVG’s four M paths
-  (`Frame 50.svg`), rotated to the upright orientation and mapped at its
-  tile-relative scale (689 × 612 silhouette on the 1000 px master).
+  (`Frame 50.svg`), used in its supplied orientation (the user’s intentional
+  flip makes the M) and mapped at its tile-relative scale (689 × 612
+  silhouette on the 1000 px master).
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

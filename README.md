@@ -188,7 +188,8 @@ Files:
 - macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
 - MLV monogram 1000 px master: `design/app-icon/resolve-mlv-1000.png`
 - Final outline source: `design/app-icon/source-m-outline.svg` (user-supplied
-  vector; rotated upright and mapped at its tile-relative scale)
+  vector, used in its supplied orientation — the flip is intentional to make
+  the M — and mapped at its tile-relative scale)
 - Earlier screenshot trace: `design/app-icon/source-m-outline.webp`
 - Earlier triangle sketch: `design/app-icon/source-sketch.webp`
 - Unmodified source reference: `design/app-icon/resolve-studio-original.png`

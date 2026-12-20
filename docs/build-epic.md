@@ -293,8 +293,9 @@ Prototype-only content stays in `design/`.
   preview and installed plugin; verified 38 px wizard view.
 - 2026-12-20: replaced the screenshot-traced M with the user's supplied SVG
   (`Frame 50.svg` → `design/app-icon/source-m-outline.svg`). Rendered its four
-  M paths at 2×, rotated 180° to the upright orientation (the screenshots were
-  upside down), and mapped its 582 px tile bbox to the 986 px Resolve tile.
-  Result: a clean 689 × 612 silhouette. Kept the current continuous angular
-  green→gold→red gradient; rebuilt all icon assets, preview and installed
-  plugin; verified the 38 px wizard view.
+  M paths at 2× and mapped its 582 px tile bbox to the 986 px Resolve tile,
+  giving a clean 689 × 612 silhouette. Initially rotated 180° with the
+  upside-down screenshots, but the user confirmed the flip was intentional to
+  make the M; kept the supplied orientation. Kept the current continuous
+  angular green→gold→red gradient; rebuilt all icon assets, preview and
+  installed plugin; verified the 38 px wizard view.
