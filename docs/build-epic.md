@@ -304,3 +304,10 @@ Prototype-only content stays in `design/`.
   equal (194 px bounds each on the 1000 master, 187 px within the tile).
   Rebuilt all icon assets, preview and installed plugin; verified the 38 px
   wizard view.
+- 2026-12-20: cut **MLV Bridge v0.3.0** — bumped plugin metadata/UI to 0.3.0,
+  built `MLV-Bridge-v0.3.0.dmg` (79 MB) from the committed tree plus the
+  stapled arm64 MLV App helper. DMG signed with the Developer ID Application
+  identity and notarized by Apple (submission `9f2b7f7d-3a0d-4b26-a4e0-364c759b35f1`,
+  Accepted), stapled; Gatekeeper says `accepted / Notarized Developer ID`.
+  Payload checked: manifest/package 0.3.0, inner helper valid+stapled+accepted,
+  installer syntax OK. SHA-256 `0298448cb49c9f5d43792fda99f96688b2c0ac1e5cb9751d57eea5d35c7c5c14`.
