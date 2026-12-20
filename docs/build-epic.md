@@ -280,3 +280,8 @@ Prototype-only content stays in `design/`.
   horizontal gradient and shared vertical shading; the green center V remains
   the second object. Kept white rim highlights and inner shadows for both.
   Rebuilt all icons, preview and installed plugin; verified 38 px wizard view.
+- 2026-12-20: user supplied an overlay of the M outline at Resolve-droplet
+  proportions. Measured the tile-normalized bbox (≈700 × 622 on the 1000
+  master, centered ≈25 px higher) and rebuilt the M-only two-object icon at
+  that scale/position. Kept the droplets out of the final; only used the
+  overlay as the proportion reference. Installed and committed.
