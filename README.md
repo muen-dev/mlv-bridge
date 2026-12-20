@@ -42,7 +42,17 @@ stretch is baked into the DNG pixels. 70D 3×3 clips (sampling ratio 1.0, e.g.
 1832×1220) need no correction and import naturally. A single-frame baked EOS M
 prototype at `design/baked-eos-m-4128-first-frame.dng` (4128×2322, valid RGGB,
 `PAR = Square` in Resolve) works; see `design/baked-eos-m-4128-preview.jpg`.
-That baked-stretch path is not yet integrated into the MLV App exporter.
+That path is now built into the helper and exposed only for raw mode as
+**Bake readout stretch into DNG** in Step 2 (default off).
+
+When enabled, the exporter widens the Bayer mosaic itself (for EOS M 1×3:
+1376×2322 → 4128×2322, 14-bit RGGB, `DefaultScale 1 1`, Resolve `PAR Square`)
+and writes the normal DNG sequence. Caveats shown in the wizard: about **3×
+file size** and slower; horizontal linear interpolation makes it **slightly
+softer**; it is no longer true one-sample-per-photosite raw. It supports
+horizontal integer readout/lens factors only — Dual ISO and fractional
+lenses are rejected. 70D 3×3 clips have ratio 1.0, so there is nothing to
+bake and they remain ordinary square-pixel DNGs.
 
 ## Install (one package)
 
@@ -113,6 +123,8 @@ Headless MLV App helper commands used by the panel:
 MLV\ App --thumbnail --input clip.MLV --output thumb.jpg --width 480 --profile 3
 MLV\ App --batch --input clip.MLV --output /path/out --export-video --preset 3
 MLV\ App --batch --input clip.MLV --output /path/out [--receipt file.marxml]
+MLV\ App --batch --input clip.MLV --output /path/out --bake-stretch [--receipt file.marxml]
+MLV\ App --bake-dng frame.dng --bake-factor 3
 ```
 
 - `--thumbnail` prints `[THUMB] FILE width=… height=… frames=… ratio=…`.
@@ -120,6 +132,10 @@ MLV\ App --batch --input clip.MLV --output /path/out [--receipt file.marxml]
   encodes ProRes 4444 through the bundled FFmpeg. Profile Preset index 3 is
   Alexa Log-C; 0–12 follow MLV App's list.
 - Batch mode without `--export-video` writes raw CinemaDNG.
+- `--bake-stretch` bakes an integer horizontal readout/lens factor into an
+  uncompressed 14-bit RGGB DNG. It is rejected for vertical stretch, Dual ISO
+  or non-integer factors. `--bake-dng` applies the same baker to one existing
+  DNG (a repair/test helper).
 - `--preset` only affects processed video export. A raw DNG cannot carry a
   Profile Preset; that limitation is why the wizard uses the processed path.
 
@@ -145,6 +161,8 @@ The original browser design mock remains at
 Resolve at `design/live-preview/index.html`.
 
 Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-step2-raw.jpg).
+Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
+[Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
 ## Source and design docs
 

@@ -125,6 +125,21 @@
                   </p>
                 </div>
 
+                <div class="bake-box" id="bakeBox" hidden>
+                  <label class="bake-check">
+                    <input type="checkbox" id="bakeStretchCheckbox">
+                    <span class="bake-check-copy">
+                      <span class="bake-title">Bake readout stretch into DNG</span>
+                      <span class="bake-sub" id="bakeEligibility">Square-pixel DNG · no Clip Attributes step</span>
+                    </span>
+                  </label>
+                  <ul class="bake-caveats">
+                    <li><strong id="bakeDims">4K-class raster</strong> · 14-bit RGGB. Resolve imports it at PAR Square.</li>
+                    <li>About 3× file size and slower. Horizontal interpolation makes it slightly softer; this is no longer true one-sample-per-photosite raw.</li>
+                    <li>Horizontal integer readout/lens factors only. Dual ISO and fractional lens factors are not supported.</li>
+                  </ul>
+                </div>
+
                 <div class="advanced-box">
                   <button class="advanced-toggle" id="advancedToggle" type="button" aria-expanded="false" aria-controls="advancedPanel">
                     <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
@@ -330,6 +345,12 @@
       }
       if (params.get("raw") === "1") {
         setTimeout(() => document.querySelector("[data-raw-option]").click(), 900);
+      }
+      if (params.get("bake") === "1") {
+        setTimeout(() => document.getElementById("bakeStretchCheckbox").click(), 1200);
+      }
+      if (params.get("next") === "1") {
+        setTimeout(() => document.getElementById("nextButton").click(), 1500);
       }
     })();
   </script>

@@ -688,6 +688,42 @@
     }
     .target-note svg { flex: 0 0 13px; margin-top: 1px; color: #87a6da; }
 
+    /* Optional raw-DNG baked stretch. Opt-in, default off. */
+    .bake-box {
+      margin-top: 11px;
+      padding: 11px 12px 10px;
+      border: 1px solid #3b4960;
+      border-radius: var(--radius-md);
+      background: #1a1f29;
+    }
+    .bake-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .bake-check input {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+    }
+    .bake-check-copy { display: flex; flex-direction: column; gap: 3px; }
+    .bake-title { color: var(--ink-soft); font-size: 11.5px; font-weight: 610; }
+    .bake-sub { color: #8fa4c5; font-size: 10px; line-height: 1.35; }
+    .bake-caveats {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      color: #8792a5;
+      font-size: 9.5px;
+      line-height: 1.45;
+    }
+    .bake-caveats li { margin-top: 3px; }
+    .bake-caveats strong { color: #adbdd4; font-weight: 570; }
+    .bake-box.is-disabled { opacity: 0.72; }
+    .bake-box.is-disabled .bake-check { cursor: default; }
+
     .advanced-box { overflow: hidden; margin-top: 11px; }
     .advanced-toggle {
       display: flex;

@@ -188,3 +188,22 @@ Prototype-only content stays in `design/`.
   `design/baked-eos-m-4128-first-frame.dng` as **4128×2322, PAR Square, 23.976
   fps, DNG**; macOS raw decode preview at `design/baked-eos-m-4128-preview.jpg`.
   This is a standalone prototype, not yet wired into the exporter.
+- 2026-12-20: **Baked-stretch DNG option implemented and installed.**
+  MLV App (`resolve-bridge`) gained `DngStretchBaker` (uncompressed 14-bit RGGB
+  only) and a `--bake-stretch` batch flag; `--bake-dng [--bake-factor N]` is a
+  repair/test helper. The baker up-samples each Bayer parity plane, rewrites the
+  DNG width/crop/active/strip tags, and resets `DefaultScale` to 1:1. C++ output
+  on the EOS M frame is byte-for-byte identical to the validated prototype.
+  Full batch test on M16 with a temporary factor-2 receipt: 28/28 DNGs changed
+  1280×720 → 2560×720, `DefaultScale 1 1`; Resolve reported 2560×720, PAR Square.
+  UI: raw-only checkbox **Bake readout stretch into DNG**, default off, with
+  3× size/slower/slightly softer/not-true-raw caveats and integer-horizontal-only
+  limitation. Step 3, rail, progress and config carry the baked state; main
+  passes `--bake-stretch` only for raw. Live preview at raw+bake and Step 3
+  passed (screenshots `design/wizard-live-step2-baked.jpg` and
+  `design/wizard-live-step3-baked.jpg`).
+- Helper repackaged with macdeployqt (Qt + FFmpeg, 147 MB), Developer ID signed
+  with hardened runtime, notarized (submission
+  `efa5d84c-c3c6-48e7-a958-427a7bec51c2` Accepted), stapled; installed root
+  files match source, `codesign --verify --deep --strict` + stapler + spctl
+  pass, and installed helper clean-env `--bake-dng` smoke test passes.

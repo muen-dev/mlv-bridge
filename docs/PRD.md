@@ -304,6 +304,7 @@ Priorities: **P0 = required for the first design-ready usable release**,
 | E14 | Show the detected readout squeeze and resulting stretched dimensions in Step 3, with a manual override for an anamorphic lens factor (e.g. 1.33×, 1.5×, 2×). Metadata cannot know which adapter lens was attached. | P0 |
 | E15 | For 1×3 readout, do not substitute 1.33×: 1.33× is an anamorphic adapter factor; the 1×3 sensor readout needs 3× width. Both controls can exist independently. | P0 |
 | E16 | Never derive a clip's aspect from the project/timeline aspect. Its natural geometry comes only from recorded raster × readout metadata (plus any explicit lens-adapter factor). A 16:9, 4:3 or Academy timeline must show the same clip with the same natural proportions and fit/crop it — never stretch it to fill. | P0 |
+| E17 | Offer an optional **Bake readout stretch into DNG** in raw mode (default off). It must write the widened square-pixel DNG raster itself so Resolve needs no Clip Attributes. Show caveats before use: ~3× file size and slower; slight softening from horizontal interpolation; no longer true one-sample-per-photosite raw; horizontal integer readout/lens factors only (reject Dual ISO and fractional lenses). 70D 3×3 ratio-1 clips need no bake. | P1 |
 
 ### F. Feedback, recovery and trust
 

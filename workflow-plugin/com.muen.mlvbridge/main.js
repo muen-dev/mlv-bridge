@@ -421,6 +421,7 @@ function convertClip(filePath, outputDir, converter, receipt, index, total, opti
   ];
   if (receipt) args.push("--receipt", receipt);
   if (video) args.push("--export-video", "--preset", String(presetIndex));
+  if (options.bakeStretch && !video) args.push("--bake-stretch");
 
   return new Promise((resolve, reject) => {
     let process;
@@ -625,6 +626,7 @@ async function convertAndImport(request) {
       receipt: request.receipt || "",
       preset: presetName,
       rawMode,
+      bakeStretch: rawMode && Boolean(request.bakeStretch),
       lens: Number(request.lens) || 1,
       advanced: request.advanced || config.advanced || null,
       mlv_app: converter,
@@ -656,7 +658,7 @@ async function convertAndImport(request) {
           receiptForRun.path || null,
           index,
           files.length,
-          { video: exportMode === "video", presetIndex }
+          { video: exportMode === "video", presetIndex, bakeStretch: rawMode && Boolean(request.bakeStretch) }
         );
         const items = clip.video
           ? await addFileToBin(mediaStorage, clip.filePath)
@@ -735,6 +737,7 @@ function registerIpcHandlers() {
       lastFolder: config.last_input_folder || "",
       preset: config.preset || DEFAULT_PRESET,
       rawMode: Boolean(config.rawMode),
+      bakeStretch: Boolean(config.bakeStretch),
       profiles: PROFILE_NAMES,
       lens: config.lens || 1,
       advanced: config.advanced || null,

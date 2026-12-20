@@ -41,6 +41,7 @@
     scanning: false,
     presetName: "Alexa Log-C",
     rawMode: false,
+    bakeStretch: false,
     outputDir: "",
     receipt: "",
     converter: "",
@@ -112,6 +113,44 @@
     if (Number(clip.stretchX) > 1.01) return `${factorText(clip.stretchX)}× width`;
     if (Number(clip.stretchY) > 1.01) return `${factorText(clip.stretchY)}× height`;
     return "None";
+  }
+
+  function bakeSelectionInfo() {
+    const clips = selectedClips();
+    const lens = Number(state.lens) || 1;
+    if (!clips.length) return { eligible: false, anyStretch: false, reason: "Choose clips first." };
+    let anyStretch = false;
+    for (const clip of clips) {
+      let factor = Number(clip.stretchX) || 1;
+      const sy = Number(clip.stretchY) || 1;
+      if (sy > 1.01) {
+        return {
+          eligible: false,
+          anyStretch,
+          reason: "Bake unavailable — this readout needs vertical stretch; the baker supports horizontal stretch only.",
+        };
+      }
+      // Thumbnail metadata is normalized to stretchX=3, stretchY=1 for 1×3.
+      // Also tolerate a raw 0.3333 ratio from an older cache entry.
+      if (sy > 0.001 && sy < 0.99) factor *= Math.round(1 / sy);
+      factor *= lens;
+      const rounded = Math.round(factor);
+      if (rounded < 1 || Math.abs(factor - rounded) > 0.01) {
+        return {
+          eligible: false,
+          anyStretch,
+          reason: `Bake unavailable — integer horizontal factor only; this selection with ${factorText(lens)}× lens gives ${factorText(factor)}×.`,
+        };
+      }
+      if (rounded > 1) anyStretch = true;
+    }
+    return {
+      eligible: true,
+      anyStretch,
+      reason: anyStretch
+        ? "Square-pixel DNG · no Clip Attributes step"
+        : "These clips already have square-pixel readout; nothing to bake.",
+    };
   }
 
   function ratioBadge(clip) {
@@ -248,7 +287,9 @@
       ? {
           name: "Raw CinemaDNG",
           space: "No Profile Preset",
-          copy: "MLV App writes the sensor frames as numbered CinemaDNG sequences. Use Resolve color management to apply the transform; no MLV App Profile Preset is baked in.",
+          copy: state.bakeStretch
+            ? "MLV App writes square-pixel CinemaDNGs with the readout stretch baked into the pixels. Resolve sees 4128×2322, PAR Square — no Clip Attributes step. Color interpretation stays in Resolve."
+            : "MLV App writes the sensor frames as numbered CinemaDNG sequences. Resolve ignores the DNG pixel-aspect tag, so 1×3 clips need Clip Attributes → PAR 3.0 — or enable Bake stretch below.",
         }
       : preset;
     $("targetTitle").textContent = state.rawMode
@@ -257,19 +298,49 @@
     $("targetSpace").textContent = target.space;
     $("targetCopy").textContent = target.copy;
     $("railPresetCaption").textContent = state.rawMode
-      ? "Raw CinemaDNG"
+      ? state.bakeStretch ? "Raw · baked" : "Raw CinemaDNG"
       : preset.placeholder ? "Choose a preset" : preset.name;
     $("step3Preset").textContent = state.rawMode
-      ? "Raw CinemaDNG"
+      ? state.bakeStretch ? "Raw CinemaDNG · baked" : "Raw CinemaDNG"
       : preset.placeholder ? "No preset" : preset.name;
-    $("step3PresetSpace").textContent = state.rawMode ? "No profile — raw sensor frames" : preset.space;
+    $("step3PresetSpace").textContent = state.rawMode
+      ? state.bakeStretch ? "Square-pixel 14-bit RGGB" : "No profile — raw sensor frames"
+      : preset.space;
     $("profileSummaryKey").textContent = state.rawMode ? "Output" : "Profile Preset";
     $("targetNote").textContent = state.rawMode
       ? "Raw path: no Profile Preset is baked. Interpret the DNGs in Resolve Color Management."
       : "This is a color-space transform for matching footage, not a creative look.";
     document.querySelector(".default-note").textContent = state.rawMode
-      ? "Raw path: MLV App writes numbered CinemaDNGs; color interpretation is left to Resolve."
+      ? state.bakeStretch
+        ? "Raw path · baked stretch: square-pixel DNGs are larger and slightly softer; color interpretation is left to Resolve."
+        : "Raw path: MLV App writes numbered CinemaDNGs; color interpretation is left to Resolve."
       : "No advanced changes? MLV App runs with only this Profile Preset and its defaults for everything else.";
+  }
+
+  function renderBakeOption() {
+    const box = $("bakeBox");
+    box.hidden = !state.rawMode;
+    if (!state.rawMode) return;
+    const info = bakeSelectionInfo();
+    const checkbox = $("bakeStretchCheckbox");
+    checkbox.checked = Boolean(state.bakeStretch);
+    checkbox.disabled = !info.eligible || !info.anyStretch;
+    box.classList.toggle("is-disabled", checkbox.disabled);
+    $("bakeEligibility").textContent = info.reason;
+    const clips = selectedClips();
+    const first = clips[0];
+    if (!first) {
+      $("bakeDims").textContent = "4K-class raster";
+      return;
+    }
+    const lens = Number(state.lens) || 1;
+    const allSame = clips.every((clip) =>
+      clip.width === first.width && clip.height === first.height &&
+      clip.stretchX === first.stretchX && clip.stretchY === first.stretchY
+    );
+    const outW = Math.round(first.width * first.stretchX * lens);
+    const outH = Math.round(first.height * first.stretchY);
+    $("bakeDims").textContent = allSame ? `${outW.toLocaleString()} × ${outH.toLocaleString()}` : "Per-clip raster";
   }
 
   function advancedChanged() {
@@ -317,12 +388,16 @@
   function estimateSizeText(clips) {
     if (clips.length === 0) return "Choose clips to confirm the output.";
     if (state.rawMode) {
+      if (state.bakeStretch) {
+        return "Baked CinemaDNG sequences stay here — square pixels, about 3× larger and slightly softer. Audio is kept beside the DNGs.";
+      }
       return "Raw CinemaDNG sequences stay here — Resolve imports each clip folder. Audio is kept beside the DNGs.";
     }
     return "Processed ProRes 4444 files stay here — Resolve imports them. Audio is included when present.";
   }
 
   function renderStepThree() {
+    renderBakeOption();
     const clips = selectedClips();
     const first = clips[0];
     if (!first) {
@@ -365,6 +440,14 @@
         $("aspectHelp").textContent = "Auto per clip";
       }
     }
+    if (first && state.rawMode && state.bakeStretch) {
+      const bakeInfo = bakeSelectionInfo();
+      if (bakeInfo.eligible && bakeInfo.anyStretch) {
+        $("aspectHelp").textContent += " · baked into DNG pixels";
+      } else if (!bakeInfo.eligible) {
+        $("aspectHelp").textContent = "Bake unavailable — change selection/lens or turn Bake off";
+      }
+    }
     $("outputPath").textContent = state.outputDir || "No save folder chosen";
     $("outputPath").title = state.outputDir || "";
     $("saveHint").textContent = estimateSizeText(clips);
@@ -395,7 +478,7 @@
         ? "Scanning…"
         : `${state.selected.size} of ${total} selected`;
     $("railPresetCaption").textContent = state.rawMode
-      ? "Raw CinemaDNG"
+      ? state.bakeStretch ? "Raw · baked" : "Raw CinemaDNG"
       : preset.placeholder ? "Choose a preset" : preset.name;
     $("railSaveCaption").textContent = state.view === "done"
       ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in bin`
@@ -411,7 +494,9 @@
       document.querySelector(".status-dot").style.background = "var(--bad)";
     } else if (state.view === "progress") {
       $("railStatusTitle").textContent = "MLV App working";
-      $("railStatusSub").textContent = state.rawMode ? "Writing CinemaDNG" : "Rendering with MLV App";
+      $("railStatusSub").textContent = state.rawMode
+        ? state.bakeStretch ? "Writing baked CinemaDNG" : "Writing CinemaDNG"
+        : "Rendering with MLV App";
       document.querySelector(".status-dot").style.background = "";
     } else if (state.view === "done") {
       $("railStatusTitle").textContent = "Import complete";
@@ -451,13 +536,18 @@
       next.disabled = !state.rawMode && currentPreset().placeholder;
     } else {
       next.innerHTML = 'Convert &amp; Import <span aria-hidden="true">→</span>';
-      next.disabled = state.selected.size === 0 || (!state.rawMode && currentPreset().placeholder) || state.converting;
+      next.disabled = state.selected.size === 0 ||
+        (!state.rawMode && currentPreset().placeholder) ||
+        (state.rawMode && state.bakeStretch && !bakeSelectionInfo().eligible) ||
+        state.converting;
     }
     $("footerNote").textContent = state.step === 1
       ? "Your card is read-only. Files are written only to the save folder."
       : state.step === 2
         ? state.rawMode
-          ? "Raw CinemaDNG — no Profile Preset is applied. Use Resolve color management."
+          ? state.bakeStretch
+            ? "Raw CinemaDNG · optional 3× stretch baked into the DNG pixels. Larger files, slightly softer."
+            : "Raw CinemaDNG — no Profile Preset is applied. Resolve 1×3 needs PAR 3.0, or enable Bake stretch."
           : "Everything except the chosen Profile Preset remains at MLV App defaults."
         : "Runs locally. No files are uploaded; Resolve imports into the current bin.";
   }
@@ -760,7 +850,9 @@
       status: "waiting",
     }));
     $("progressLede").textContent = state.rawMode
-      ? "MLV App is writing the CinemaDNG sequence. Resolve imports each clip folder as soon as its frames are complete."
+      ? state.bakeStretch
+        ? "MLV App is writing and baking the CinemaDNG sequence. Resolve imports each clip folder as soon as its frames are complete."
+        : "MLV App is writing the CinemaDNG sequence. Resolve imports each clip folder as soon as its frames are complete."
       : "MLV App is rendering through your Profile Preset. Resolve imports each clip as soon as its file is complete.";
     $("contentScroll").scrollTop = 0;
     renderRail();
@@ -782,6 +874,7 @@
         preset: state.rawMode ? null : state.presetName,
         lens: state.lens,
         advanced,
+        bakeStretch: state.rawMode && state.bakeStretch,
       });
       state.converting = false;
       if (!result || result.ok === false || (result.importedCount === 0 && result.errors && result.errors.length)) {
@@ -856,6 +949,14 @@
     if (button) selectPreset(button.dataset.preset);
   });
 
+  $("bakeStretchCheckbox").addEventListener("change", (event) => {
+    state.bakeStretch = event.target.checked;
+    renderPresetDetails();
+    renderStepThree();
+    renderRail();
+    renderView();
+  });
+
   $("advancedToggle").addEventListener("click", () => {
     state.advancedOpen = !state.advancedOpen;
     renderAdvanced();
@@ -922,6 +1023,7 @@
   $("lensSelect").addEventListener("change", (event) => {
     state.lens = event.target.value;
     renderStepThree();
+    renderView();
   });
   $("changeSaveFolder").addEventListener("click", async () => {
     try {
@@ -968,6 +1070,7 @@
         state.presetName = initial.preset;
       }
       if (initial.rawMode) state.rawMode = true;
+      if (initial.rawMode && initial.bakeStretch) state.bakeStretch = true;
       renderAll();
       if (Array.isArray(initial.clips) && initial.clips.length > 0) {
         await autoLoadCardClips(initial.clips, state.presetName);
