@@ -303,6 +303,7 @@ Priorities: **P0 = required for the first design-ready usable release**,
 | E13 | Auto-apply aspect correction from MLV readout metadata before Resolve import. 1×3 readout → 3× horizontal stretch (1376×2322 becomes 4128×2322 / 16:9); 5D3 5×3 and Dual ISO/other modes follow MLV App's detection ranges. | P0 |
 | E14 | Show the detected readout squeeze and resulting stretched dimensions in Step 3, with a manual override for an anamorphic lens factor (e.g. 1.33×, 1.5×, 2×). Metadata cannot know which adapter lens was attached. | P0 |
 | E15 | For 1×3 readout, do not substitute 1.33×: 1.33× is an anamorphic adapter factor; the 1×3 sensor readout needs 3× width. Both controls can exist independently. | P0 |
+| E16 | Never derive a clip's aspect from the project/timeline aspect. Its natural geometry comes only from recorded raster × readout metadata (plus any explicit lens-adapter factor). A 16:9, 4:3 or Academy timeline must show the same clip with the same natural proportions and fit/crop it — never stretch it to fill. | P0 |
 
 ### F. Feedback, recovery and trust
 
