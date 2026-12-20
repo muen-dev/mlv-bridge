@@ -164,22 +164,42 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
-## App icon — Bridge Gate
+## App icon — Resolve tile, MLV palette
 
-The app mark is a bridge arch that doubles as a 16:9 film gate: off-white on a
-flat blue macOS squircle, with three sprocket windows at large sizes and a
-simplified arch/deck/gate mark at 16–64 px. See the size proof at
+The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
+Commons (1000×1000 source, CC BY-SA 4.0), with only its three droplets
+recolored to the MLV App logo palette while preserving the original glass
+shading and Resolve rainbow rim:
+
+- top droplet → **V green**
+- lower-left droplet → **L gold**
+- lower-right droplet → **M red-orange**
+
+This is the hue-preserving mapping; the droplets stay in their original
+positions. See the size proof at
 [design/app-icon/preview.jpg](design/app-icon/preview.jpg) and the in-wizard
-mark in [design/wizard-live-step1-bridgegate.jpg](design/wizard-live-step1-bridgegate.jpg).
+38 px mark at
+[design/wizard-live-step1-resolve-mlv.jpg](design/wizard-live-step1-resolve-mlv.jpg).
 
-- Master vector: `design/app-icon/icon.svg`
-- Small-size vector: `design/app-icon/icon-small.svg`
+Files:
+
+- 1024 icon: `design/app-icon/icon-1024.png`
 - macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
-- Plugin assets: `assets/brand-mark.svg`, `assets/icon-256.png`, `assets/icon.svg`, `assets/AppIcon.icns`
+- Recolored 1000 px master: `design/app-icon/resolve-mlv-1000.png`
+- Unmodified source reference: `design/app-icon/resolve-studio-original.png`
+- Plugin assets: `assets/brand-mark.png`, `assets/icon-256.png`, `assets/AppIcon.icns`
 
-The wizard rail uses the simplified mark; the Electron window uses the 256 px
-icon. Resolve's Workflow Integration manifest has no icon field, so the
-plugin-list entry itself has no icon to replace.
+The wizard rail uses a tight-cropped `brand-mark.png`; the Electron window uses
+the 256 px icon. Resolve's Workflow Integration manifest has no icon field, so
+the plugin-list entry itself has no icon to replace. The earlier vector Bridge
+Gate mark is archived under `design/app-icon/bridge-gate/`.
+
+**Attribution / license:** Icon derived from “DaVinci Resolve Studio.png” by
+Blackmagic Design, via Wikimedia Commons, CC BY-SA 4.0. Modifications and the
+required attribution are in
+[design/app-icon/LICENSE.md](design/app-icon/LICENSE.md) and
+`assets/ICON_LICENSE.md`. DaVinci Resolve is a Blackmagic Design trademark; this
+project is not affiliated with or endorsed by Blackmagic Design.
 
 ## Source and design docs
 

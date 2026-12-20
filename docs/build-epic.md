@@ -217,3 +217,16 @@ Prototype-only content stays in `design/`.
   Live preview at 38 px passed; saved as
   `design/wizard-live-step1-bridgegate.jpg`. Resolve's Workflow Integration
   manifest has no icon field, so there is no separate plugin-list icon.
+- 2026-12-20 (later): user redirected the app icon to the **DaVinci Resolve
+  Studio tile** with its three droplets recolored to the MLV App palette.
+  Downloaded the 1000×1000 Wikimedia original (CC BY-SA 4.0, credited to
+  Blackmagic Design); segmented the three droplet interiors with brightness
+  threshold + flood fill, hue-mapped cyan/top → MLV V green, yellow/left → L
+  gold, red/right → M red-orange (shading/highlights preserved; rim untouched).
+  Built new 1024 master, sized PNGs, `.iconset`, `AppIcon.icns`, 256px
+  `brand-mark.png`, preview sheet and CC BY-SA attribution (`LICENSE.md`,
+  `assets/ICON_LICENSE.md`, THIRD_PARTY_NOTICES); archived the Bridge Gate
+  vector set under `design/app-icon/bridge-gate/`. Live preview and installed
+  plugin updated to `brand-mark.png`; 16–64 px both read as three MLV-colored
+  droplets on the Resolve tile. In-wizard at 38 px saved as
+  `design/wizard-live-step1-resolve-mlv.jpg`.

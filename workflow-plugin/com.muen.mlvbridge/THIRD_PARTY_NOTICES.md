@@ -21,3 +21,17 @@ helper in `engine/MLV App.app`.
   libunwind, libc++).
 - `WorkflowIntegration.node` from Blackmagic Design's DaVinci Resolve
   Workflow Integration SDK, used under its SDK terms.
+
+## App icon
+
+The MLV Bridge app icon is a modified version of “DaVinci Resolve Studio.png”
+by Blackmagic Design, sourced from Wikimedia Commons:
+
+- https://commons.wikimedia.org/wiki/File:DaVinci_Resolve_Studio.png
+- License: Creative Commons Attribution-ShareAlike 4.0 International
+  (CC BY-SA 4.0) — https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the three droplets were recolored to the MLV App logo palette and the
+image was resized into the macOS icon set. See `assets/ICON_LICENSE.md` for the
+full attribution. DaVinci Resolve is a trademark of Blackmagic Design; this
+project is not affiliated with or endorsed by Blackmagic Design.
