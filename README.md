@@ -183,50 +183,6 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
-## App icon — Resolve tile, reshaped M
-
-The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
-Commons (1000×1000 source, CC BY-SA 4.0). The Resolve droplet cluster has been
-removed and replaced with a **reshaped M outline** based on the user’s final
-vector outline (`design/app-icon/source-m-outline.svg`, supplied as
-`Frame 50.svg`). The fill is one continuous angular gradient across its seven
-enclosed parts: **green at the top, gold at lower-left, red at lower-right**,
-routed through yellow/orange. The dark outline strokes are kept intact. The M
-uses the SVG’s tile-relative scale and produces a 689 × 612 silhouette on the
-1000 px master. It is centered vertically inside the SVG’s rounded-square
-black wireframe, with equal top and bottom clearance.
-
-The navy interior was reconstructed from the surrounding tile background and
-the Resolve rainbow rim is preserved. See the size proof at
-[design/app-icon/preview.jpg](design/app-icon/preview.jpg) and the in-wizard
-38 px mark at
-[design/wizard-live-step1-resolve-mlv.jpg](design/wizard-live-step1-resolve-mlv.jpg).
-
-Files:
-
-- 1024 icon: `design/app-icon/icon-1024.png`
-- macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
-- MLV monogram 1000 px master: `design/app-icon/resolve-mlv-1000.png`
-- Final outline source: `design/app-icon/source-m-outline.svg` (user-supplied
-  vector, used in its supplied orientation — the flip is intentional to make
-  the M — and mapped at its tile-relative scale)
-- Earlier screenshot trace: `design/app-icon/source-m-outline.webp`
-- Earlier triangle sketch: `design/app-icon/source-sketch.webp`
-- Unmodified source reference: `design/app-icon/resolve-studio-original.png`
-- Plugin assets: `assets/brand-mark.png`, `assets/icon-256.png`, `assets/AppIcon.icns`
-
-The wizard rail uses a tight-cropped `brand-mark.png`; the Electron window uses
-the 256 px icon. Resolve's Workflow Integration manifest has no icon field, so
-the plugin-list entry itself has no icon to replace. The earlier vector Bridge
-Gate mark is archived under `design/app-icon/bridge-gate/`.
-
-**Attribution / license:** Icon derived from “DaVinci Resolve Studio.png” by
-Blackmagic Design, via Wikimedia Commons, CC BY-SA 4.0. Modifications and the
-required attribution are in
-[design/app-icon/LICENSE.md](design/app-icon/LICENSE.md) and
-`assets/ICON_LICENSE.md`. DaVinci Resolve is a Blackmagic Design trademark; this
-project is not affiliated with or endorsed by Blackmagic Design.
-
 ## Source and design docs
 
 - MLV App source fork: https://github.com/muen-dev/MLV-App/tree/resolve-bridge
