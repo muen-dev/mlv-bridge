@@ -1,6 +1,6 @@
 # Epic — MLV Bridge v0.3 Build
 
-**Status:** In progress — wizard build kicked off 2026-12-19  
+**Status:** v0.3 built and verified in Resolve; helper Developer ID signed, notarized and stapled (2026-12-20)  
 **Product source of truth:** [mlv-bridge.md](mlv-bridge.md)  
 **Working branch:** `mlv-app` → `resolve-bridge`; panel source in `mlv-resolve-bridge/`  
 **Target:** one-install MLV Bridge for DaVinci Resolve Studio on macOS

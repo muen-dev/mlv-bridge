@@ -1,6 +1,6 @@
 # PRD / Epic — MLV Bridge
 
-**Status:** Design direction agreed (v0.3); wizard UI implementation is next  
+**Status:** v0.3 wizard built and verified in Resolve; helper Developer ID signed, notarized and stapled (2026-12-20)  
 **Date:** 2026-12-19  
 **Working name:** MLV Bridge  
 **Primary environment:** macOS + DaVinci Resolve Studio 21.1  
