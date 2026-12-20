@@ -164,14 +164,13 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
-## App icon — Resolve tile, MLV wordmark
+## App icon — Resolve tile, reshaped M
 
 The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
 Commons (1000×1000 source, CC BY-SA 4.0). The Resolve droplet cluster has been
-removed and replaced with an **interlocking outline MLV monogram** based on a
-sketch supplied by the user. The monogram has a red-orange → gold → green
-gradient and its original dark outline strokes. The large central triangle
-has been cut out so the **M** and **V** strokes remain visible.
+removed and replaced with a **reshaped M outline** based on the user’s final
+outline sketch. Its seven enclosed parts share a red-orange → gold → green
+three-stop gradient, with dark outline strokes kept intact.
 
 The navy interior was reconstructed from the surrounding tile background and
 the Resolve rainbow rim is preserved. See the size proof at
@@ -184,7 +183,8 @@ Files:
 - 1024 icon: `design/app-icon/icon-1024.png`
 - macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
 - MLV monogram 1000 px master: `design/app-icon/resolve-mlv-1000.png`
-- User sketch source: `design/app-icon/source-sketch.webp`
+- Final outline source: `design/app-icon/source-m-outline.webp`
+- Earlier triangle sketch: `design/app-icon/source-sketch.webp`
 - Unmodified source reference: `design/app-icon/resolve-studio-original.png`
 - Plugin assets: `assets/brand-mark.png`, `assets/icon-256.png`, `assets/AppIcon.icns`
 

@@ -16,6 +16,8 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
 - Applied a red-orange → gold → green gradient to the monogram.
 - Cut the large central triangular fill and its top/edge outline from the
   monogram so the M and V strokes are visible.
+- Reshaped the M outline using the user's follow-up sketch and filled its seven
+  enclosed parts with the shared red-orange → gold → green three-stop gradient.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

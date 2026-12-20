@@ -253,3 +253,11 @@ Prototype-only content stays in `design/`.
   visible. Rebuilt all icon sizes/iconset/icns/brand-mark/preview, updated
   license modification note and README, refreshed the 38 px wizard screenshot,
   installed assets (cmp 0) and committed.
+- 2026-12-20 (reshaped M): replaced the previous cut monogram with the user's
+  refined M outline sketch. Identified its seven enclosed parts by flood fill
+  and filled all seven with one shared diagonal red-orange → gold → green
+  three-stop gradient; preserved the outline strokes. Saved the follow-up
+  sketch as `design/app-icon/source-m-outline.webp`, rebuilt all sizes,
+  iconset, `.icns`, `brand-mark.png` and preview; updated README, license and
+  THIRD_PARTY_NOTICES; refreshed 38 px wizard screenshot, installed assets
+  (cmp 0) and committed.

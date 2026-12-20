@@ -32,9 +32,9 @@ by Blackmagic Design, sourced from Wikimedia Commons:
   (CC BY-SA 4.0) — https://creativecommons.org/licenses/by-sa/4.0/
 
 Changes: the three droplets were removed, the navy interior was reconstructed
-from the surrounding tile, and the center was replaced with an interlocking
-outline MLV monogram based on a user-supplied sketch, filled with a
-red-orange → gold → green gradient. The image was resized into the macOS icon
-set. See `assets/ICON_LICENSE.md` for the full attribution. DaVinci Resolve is
-a trademark of Blackmagic Design; this project is not affiliated with or
-endorsed by Blackmagic Design.
+from the surrounding tile, and the center was replaced with a reshaped M
+outline based on a user-supplied sketch. Its seven enclosed parts are filled
+with a red-orange → gold → green three-stop gradient. The image was resized
+into the macOS icon set. See `assets/ICON_LICENSE.md` for the full attribution.
+DaVinci Resolve is a trademark of Blackmagic Design; this project is not
+affiliated with or endorsed by Blackmagic Design.
