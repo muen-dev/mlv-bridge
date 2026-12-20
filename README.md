@@ -4,7 +4,9 @@ An in-Resolve, three-step wizard that turns Magic Lantern `.MLV` clips into
 processed, edit-ready ProRes 4444 masters using MLV App's own engine, then
 imports them into the current Media Pool bin.
 
-**Latest release:** [v0.3.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.3.0)
+**Latest release:** [v0.3.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.3.0) ·
+[download the signed, notarized DMG](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/MLV-Bridge-v0.3.0.dmg) ·
+[release notes](docs/release-notes-v0.3.0.md)
 
 MLV App is bundled inside MLV Bridge. Users install **one package** and never
 install or launch the MLV App app separately.
@@ -56,7 +58,20 @@ horizontal integer readout/lens factors only — Dual ISO and fractional
 lenses are rejected. 70D 3×3 clips have ratio 1.0, so there is nothing to
 bake and they remain ordinary square-pixel DNGs.
 
-## Install (one package)
+## Install
+
+### Download the release (recommended)
+
+1. Download [MLV-Bridge-v0.3.0.dmg](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/MLV-Bridge-v0.3.0.dmg)
+   (checksum: [`SHA256SUMS.txt`](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/SHA256SUMS.txt)).
+2. Open the DMG and run `install.command`.
+3. Approve the administrator prompt once and restart DaVinci Resolve.
+
+The DMG and its bundled MLV App helper are Developer ID signed (THUY QUANG
+PHAM, team 4Q6GC57QG4), notarized by Apple, and stapled. Gatekeeper reports
+`accepted` / `Notarized Developer ID`.
+
+### From source
 
 From this folder run:
 
@@ -81,14 +96,16 @@ override the bundled helper.
 The built helper bundle is not committed to this Git repository: it is the
 `muen-dev/MLV-App` fork branch `resolve-bridge` built and packaged with
 `macdeployqt`, FFmpeg, Developer ID signing, notarization and stapling. The
-checked-in panel source and installer are the wrapper; the local installed
-helper lives at `workflow-plugin/com.muen.mlvbridge/engine/MLV App.app` and is
-ignored by Git.
+checked-in panel source and installer are the wrapper. The helper is included
+in the notarized release DMG; for a source build, place it at
+`workflow-plugin/com.muen.mlvbridge/engine/MLV App.app` (ignored by Git) before
+running `install.command`.
 
 ## Requirements
 
-- macOS; Resolve Studio for the Workflow Integration panel (tested on Resolve
-  Studio 21.1.0.14)
+- Apple silicon (arm64) macOS; the bundled MLV App helper is an arm64 build
+- Resolve Studio for the Workflow Integration panel (tested on Resolve Studio
+  21.1.0.14)
 - An open Resolve project with a current bin
 - Workflow Integrations are Studio-only; the Scripts-menu fallback still uses
   the same bundled MLV App helper but writes raw CinemaDNG
@@ -103,9 +120,9 @@ ignored by Git.
 - Outputs are re-exported; resume/append is not wired into the wizard.
 - The bundled helper is self-contained, Developer ID signed (THUY QUANG PHAM,
   team 4Q6GC57QG4) with hardened runtime/timestamp, notarized by Apple, and
-  stapled. Gatekeeper reports `accepted` / `Notarized Developer ID`. Submission
-  `eeafe721-d671-4978-b61c-5cc141a962a9` was accepted via the existing
-  `darts-notary` profile.
+  stapled; helper submission `efa5d84c-c3c6-48e7-a958-427a7bec51c2` was
+  accepted. The v0.3.0 DMG is Developer ID signed and notarized/stapled too
+  (submission `9f2b7f7d-3a0d-4b26-a4e0-364c759b35f1`, accepted).
 - MLV App is GPL-3.0. See `workflow-plugin/com.muen.mlvbridge/LICENSE-MLV-App.txt`
   and `THIRD_PARTY_NOTICES.md`; the `resolve-bridge` source fork must be
   published with any external distribution.
