@@ -4,6 +4,8 @@ An in-Resolve, three-step wizard that turns Magic Lantern `.MLV` clips into
 processed, edit-ready ProRes 4444 masters using MLV App's own engine, then
 imports them into the current Media Pool bin.
 
+**Latest release:** [v0.3.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.3.0)
+
 MLV App is bundled inside MLV Bridge. Users install **one package** and never
 install or launch the MLV App app separately.
 
