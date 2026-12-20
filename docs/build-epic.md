@@ -207,3 +207,13 @@ Prototype-only content stays in `design/`.
   `efa5d84c-c3c6-48e7-a958-427a7bec51c2` Accepted), stapled; installed root
   files match source, `codesign --verify --deep --strict` + stapler + spctl
   pass, and installed helper clean-env `--bake-dng` smoke test passes.
+- 2026-12-20: implemented the suggested **Bridge Gate** app icon: off-white
+  bridge arch forming an exact 16:9 film-gate cut-out on a flat blue macOS
+  squircle, with three sprocket windows at >=128 px and a simpler arch/deck/
+  gate mark at 16–64 px. Added `design/app-icon/` (SVG masters, 1024 master,
+  iconset, AppIcon.icns, preview sheet), replaced the wizard rail's `M` glyph
+  with `assets/brand-mark.svg`, set the Electron window icon/favicon, and
+  deployed `assets/` (including `AppIcon.icns`) to the installed plugin.
+  Live preview at 38 px passed; saved as
+  `design/wizard-live-step1-bridgegate.jpg`. Resolve's Workflow Integration
+  manifest has no icon field, so there is no separate plugin-list icon.

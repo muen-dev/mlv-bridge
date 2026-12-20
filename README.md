@@ -164,6 +164,23 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
+## App icon — Bridge Gate
+
+The app mark is a bridge arch that doubles as a 16:9 film gate: off-white on a
+flat blue macOS squircle, with three sprocket windows at large sizes and a
+simplified arch/deck/gate mark at 16–64 px. See the size proof at
+[design/app-icon/preview.jpg](design/app-icon/preview.jpg) and the in-wizard
+mark in [design/wizard-live-step1-bridgegate.jpg](design/wizard-live-step1-bridgegate.jpg).
+
+- Master vector: `design/app-icon/icon.svg`
+- Small-size vector: `design/app-icon/icon-small.svg`
+- macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
+- Plugin assets: `assets/brand-mark.svg`, `assets/icon-256.png`, `assets/icon.svg`, `assets/AppIcon.icns`
+
+The wizard rail uses the simplified mark; the Electron window uses the 256 px
+icon. Resolve's Workflow Integration manifest has no icon field, so the
+plugin-list entry itself has no icon to replace.
+
 ## Source and design docs
 
 - MLV App source fork: https://github.com/muen-dev/MLV-App/tree/resolve-bridge

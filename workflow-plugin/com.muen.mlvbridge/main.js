@@ -919,6 +919,7 @@ function createWindow() {
     useContentSize: true,
     title: PLUGIN_NAME,
     backgroundColor: "#13141a",
+    icon: path.join(__dirname, "assets", "icon-256.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

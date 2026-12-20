@@ -92,31 +92,12 @@
     }
 
     .brand-mark {
-      position: relative;
-      display: grid;
+      display: block;
       width: 38px;
       height: 38px;
       flex: 0 0 38px;
-      place-items: center;
-      overflow: hidden;
-      border: 1px solid rgba(106, 169, 255, 0.55);
       border-radius: 11px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 21px;
-      font-weight: 790;
-      letter-spacing: -0.08em;
-    }
-
-    .brand-mark::after {
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(7, 20, 38, 0.65);
-      content: "";
+      object-fit: contain;
     }
 
     .brand-name {
