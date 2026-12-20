@@ -1168,6 +1168,16 @@
       background: var(--accent);
     }
     .progress-item.is-done .progress-dot { background: var(--good); border-color: var(--good); }
+    .progress-actions {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .progress-hint {
+      color: var(--dim);
+      font-size: 10.5px;
+    }
 
     .done-card {
       position: relative;
@@ -1196,6 +1206,17 @@
     }
     .done-head strong { display: block; font-size: 12.5px; font-weight: 630; }
     .done-head span { display: block; margin-top: 1px; color: var(--muted); font-size: 10.5px; }
+    .done-view.is-cancelled .done-card {
+      border-color: #4a3f30;
+      background:
+        linear-gradient(140deg, rgba(255, 190, 105, 0.055), transparent 60%),
+        #1b1d1c;
+    }
+    .done-view.is-cancelled .done-mark {
+      border-color: rgba(255, 190, 105, 0.4);
+      background: rgba(255, 190, 105, 0.09);
+      color: #ffc97d;
+    }
     .done-list { margin: 13px 0 0; padding: 0; list-style: none; }
     .done-list li {
       display: flex;

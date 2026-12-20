@@ -1,6 +1,6 @@
 {
   "name": "mlv-bridge-resolve-plugin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "GPL-3.0-or-later",
   "description": "MLV to CinemaDNG bridge for DaVinci Resolve",
   "main": "main.js"

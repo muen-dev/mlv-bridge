@@ -4,9 +4,9 @@ An in-Resolve, three-step wizard that turns Magic Lantern `.MLV` clips into
 processed, edit-ready ProRes 4444 masters using MLV App's own engine, then
 imports them into the current Media Pool bin.
 
-**Latest release:** [v0.3.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.3.0) ·
-[download the signed, notarized DMG](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/MLV-Bridge-v0.3.0.dmg) ·
-[release notes](docs/release-notes-v0.3.0.md)
+**Latest release:** [v0.4.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.4.0) ·
+[download the signed, notarized DMG](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0.dmg) ·
+[release notes](docs/release-notes-v0.4.0.md)
 
 MLV App is bundled inside MLV Bridge. Users install **one package** and never
 install or launch the MLV App app separately.
@@ -62,8 +62,8 @@ bake and they remain ordinary square-pixel DNGs.
 
 ### Download the release (recommended)
 
-1. Download [MLV-Bridge-v0.3.0.dmg](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/MLV-Bridge-v0.3.0.dmg)
-   (checksum: [`SHA256SUMS.txt`](https://github.com/muen-dev/mlv-bridge/releases/download/v0.3.0/SHA256SUMS.txt)).
+1. Download [MLV-Bridge-v0.4.0.dmg](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0.dmg)
+   (checksum: [`SHA256SUMS.txt`](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/SHA256SUMS.txt)).
 2. Open the DMG and run `install.command`.
 3. Approve the administrator prompt once and restart DaVinci Resolve.
 
@@ -115,14 +115,15 @@ running `install.command`.
 - Step 2 offers both **Profile Preset → processed ProRes 4444** and **No preset
   — raw CinemaDNG**. The Scripts-menu fallback and headless CLI still expose the
   raw path separately.
-- Conversion is sequential and there is no Cancel button yet. Progress updates
-  while the panel is in the background.
+- Conversion is sequential. **Cancel conversion** stops the active MLV App
+  process (with a SIGKILL fallback), removes the interrupted clip's partial
+  output, and keeps clips that were already imported. Progress updates while the
+  panel is in the background.
 - Outputs are re-exported; resume/append is not wired into the wizard.
 - The bundled helper is self-contained, Developer ID signed (THUY QUANG PHAM,
   team 4Q6GC57QG4) with hardened runtime/timestamp, notarized by Apple, and
   stapled; helper submission `efa5d84c-c3c6-48e7-a958-427a7bec51c2` was
-  accepted. The v0.3.0 DMG is Developer ID signed and notarized/stapled too
-  (submission `9f2b7f7d-3a0d-4b26-a4e0-364c759b35f1`, accepted).
+  accepted. Release DMGs are Developer ID signed and notarized/stapled too.
 - MLV App is GPL-3.0. See `workflow-plugin/com.muen.mlvbridge/LICENSE-MLV-App.txt`
   and `THIRD_PARTY_NOTICES.md`; the `resolve-bridge` source fork must be
   published with any external distribution.
@@ -182,6 +183,7 @@ Resolve at `design/live-preview/index.html`.
 Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-step2-raw.jpg).
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
+Cancelled-state preview: [Conversion cancelled](design/wizard-live-cancel-state.jpg).
 
 ## License
 

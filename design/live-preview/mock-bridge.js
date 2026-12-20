@@ -5,6 +5,7 @@
   const emit = (payload) => listeners.forEach((fn) => fn(payload));
   const copy = (clips) => clips.map((clip) => JSON.parse(JSON.stringify(clip)));
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let activeRun = null;
   window.mlvBridge = {
     getInitialState: async () => ({
       cards: [{ name: 'EOS_DIGITAL (preview)', files: CLIPS.map((clip) => clip.path) }],
@@ -23,23 +24,58 @@
     chooseReceipt: async () => '',
     chooseConverter: async () => '/mock/MLV App',
     onProgress: (callback) => { listeners.add(callback); return () => listeners.delete(callback); },
+    cancel: async () => {
+      if (!activeRun) return { ok: true, requested: false };
+      activeRun.cancelled = true;
+      return { ok: true, requested: true };
+    },
     convert: async (request) => {
       const files = request.files || [];
       const names = files.map((file) => file.split('/').pop());
-      for (let i = 0; i < files.length; i++) {
-        const clip = CLIPS.find((candidate) => candidate.path === files[i]);
-        const name = names[i];
-        emit({ type: 'clip-start', index: i + 1, total: files.length, name, filePath: files[i] });
-        const total = clip ? clip.frames : 100;
-        for (let frame = 0; frame <= total; frame += Math.ceil(total / 7)) {
-          await sleep(80);
-          emit({ type: 'clip-progress', index: i + 1, total: files.length, name, framesDone: Math.min(frame, total), totalFrames: total });
+      const run = { cancelled: false };
+      const results = [];
+      activeRun = run;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (run.cancelled) break;
+          const clip = CLIPS.find((candidate) => candidate.path === files[i]);
+          const name = names[i];
+          emit({ type: 'clip-start', index: i + 1, total: files.length, name, filePath: files[i] });
+          const total = clip ? clip.frames : 100;
+          let cancelled = false;
+          for (let frame = 0; frame <= total; frame += Math.ceil(total / 7)) {
+            await sleep(80);
+            if (run.cancelled) { cancelled = true; break; }
+            emit({ type: 'clip-progress', index: i + 1, total: files.length, name, framesDone: Math.min(frame, total), totalFrames: total });
+          }
+          if (cancelled) {
+            results.push({ name: name.replace(/\.MLV$/i, ''), imported: false, cancelled: true });
+            emit({ type: 'clip-cancelled', index: i + 1, total: files.length, name });
+            break;
+          }
+          await sleep(120);
+          if (run.cancelled) {
+            results.push({ name: name.replace(/\.MLV$/i, ''), imported: false, cancelled: true });
+            emit({ type: 'clip-cancelled', index: i + 1, total: files.length, name });
+            break;
+          }
+          emit({ type: 'clip-done', index: i + 1, total: files.length, name: name.replace(/\.MLV$/i, ''), folder: '/mock/output/', frames: total });
+          results.push({ name: name.replace(/\.MLV$/i, ''), imported: true, frames: total, folder: '/mock/output/' });
         }
-        await sleep(120);
-        emit({ type: 'clip-done', index: i + 1, total: files.length, name: name.replace(/\.MLV$/i, ''), folder: '/mock/output/', frames: total });
+        if (run.cancelled && results.length < files.length) {
+          for (let i = results.length; i < files.length; i++) {
+            results.push({ name: names[i].replace(/\.MLV$/i, ''), imported: false, cancelled: true });
+          }
+        }
+        const importedCount = results.filter((entry) => entry.imported).length;
+        if (run.cancelled) {
+          return { ok: true, cancelled: true, importedCount, total: files.length, errors: [], importedFolders: [], results };
+        }
+        emit({ type: 'done', imported: files.length, total: files.length });
+        return { ok: true, importedCount: files.length, total: files.length, errors: [], importedFolders: [], results };
+      } finally {
+        if (activeRun === run) activeRun = null;
       }
-      emit({ type: 'done', imported: files.length, total: files.length });
-      return { ok: true, importedCount: files.length, total: files.length, errors: [], importedFolders: [], results: files.map((file, i) => ({ name: names[i].replace(/\.MLV$/i, ''), imported: true, frames: CLIPS.find((candidate) => candidate.path === file).frames, folder: '/mock/output/' })) };
     },
     openEditPage: async () => true,
   };

@@ -13,6 +13,8 @@
 
   const CHECK_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const CANCEL_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
   const PRESETS = [
     { name: "Select Preset…", placeholder: true, space: "", copy: "Choose a Profile Preset to set the color target." },
@@ -58,6 +60,7 @@
     progressItems: [],
     progressIndex: 0,
     converting: false,
+    cancelRequested: false,
     previewBusy: false,
     previewToken: 0,
     doneSummary: null,
@@ -472,8 +475,14 @@
     });
 
     const total = validClips().length;
+    const summary = state.doneSummary || {};
+    const doneCancelled = state.view === "done" && Boolean(summary.cancelled);
+    const resultImported = Number.isInteger(summary.importedCount)
+      ? summary.importedCount
+      : selectedClips().length;
+    const resultTotal = Number.isInteger(summary.total) ? summary.total : total;
     $("railClipsCaption").textContent = state.view === "done"
-      ? "Imported"
+      ? doneCancelled ? `${resultImported} of ${resultTotal} imported` : "Imported"
       : state.scanning
         ? "Scanning…"
         : `${state.selected.size} of ${total} selected`;
@@ -481,9 +490,13 @@
       ? state.bakeStretch ? "Raw · baked" : "Raw CinemaDNG"
       : preset.placeholder ? "Choose a preset" : preset.name;
     $("railSaveCaption").textContent = state.view === "done"
-      ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in bin`
+      ? doneCancelled
+        ? resultImported
+          ? `${resultImported} of ${resultTotal} imported`
+          : "No clips imported"
+        : `${resultImported} clip${resultImported === 1 ? "" : "s"} in bin`
       : state.view === "progress"
-        ? "Converting…"
+        ? state.cancelRequested ? "Cancelling…" : "Converting…"
         : state.selected.size
           ? `${state.selected.size} clip${state.selected.size === 1 ? "" : "s"} ready`
           : "Choose clips first";
@@ -493,14 +506,18 @@
       $("railStatusSub").textContent = "Locate it in Advanced";
       document.querySelector(".status-dot").style.background = "var(--bad)";
     } else if (state.view === "progress") {
-      $("railStatusTitle").textContent = "MLV App working";
-      $("railStatusSub").textContent = state.rawMode
-        ? state.bakeStretch ? "Writing baked CinemaDNG" : "Writing CinemaDNG"
-        : "Rendering with MLV App";
+      $("railStatusTitle").textContent = state.cancelRequested ? "Stopping MLV App" : "MLV App working";
+      $("railStatusSub").textContent = state.cancelRequested
+        ? "Stopping the current clip…"
+        : state.rawMode
+          ? state.bakeStretch ? "Writing baked CinemaDNG" : "Writing CinemaDNG"
+          : "Rendering with MLV App";
       document.querySelector(".status-dot").style.background = "";
     } else if (state.view === "done") {
-      $("railStatusTitle").textContent = "Import complete";
-      $("railStatusSub").textContent = `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in Media Pool`;
+      $("railStatusTitle").textContent = doneCancelled ? "Conversion cancelled" : "Import complete";
+      $("railStatusSub").textContent = doneCancelled
+        ? `${resultImported} of ${resultTotal} clip${resultTotal === 1 ? "" : "s"} imported`
+        : `${resultImported} clip${resultImported === 1 ? "" : "s"} in Media Pool`;
       document.querySelector(".status-dot").style.background = "";
     } else {
       $("railStatusTitle").textContent = "MLV App ready";
@@ -567,13 +584,22 @@
       const suffix = item.status === "done"
         ? " · imported"
         : item.status === "working"
-          ? " · converting"
+          ? state.cancelRequested ? " · stopping…" : " · converting"
           : item.status === "error"
             ? " · failed"
+            : item.status === "cancelled"
+              ? " · cancelled"
             : "";
       const style = item.status === "error" ? ' style="color:var(--bad)"' : "";
       return `<div class="progress-item ${item.status === "done" ? "is-done" : item.status === "working" ? "is-working" : ""}"${style}><span class="progress-dot"></span><span>${esc(item.name)}${suffix}</span></div>`;
     }).join("");
+    const cancelButton = $("cancelConversion");
+    cancelButton.hidden = !state.converting;
+    cancelButton.disabled = state.cancelRequested;
+    cancelButton.textContent = state.cancelRequested ? "Cancelling…" : "Cancel conversion";
+    $("cancelHint").textContent = state.cancelRequested
+      ? "Stopping MLV App and cleaning up the interrupted clip…"
+      : "Stops the current clip; completed imports are kept.";
   }
 
   function renderAll() {
@@ -607,6 +633,7 @@
     state.view = "form";
     state.progress = 0;
     state.converting = false;
+    state.cancelRequested = false;
     $("contentScroll").scrollTop = 0;
     renderAll();
   }
@@ -622,6 +649,7 @@
     state.step = 1;
     state.view = "form";
     state.progress = 0;
+    state.cancelRequested = false;
     renderAll();
   }
 
@@ -800,6 +828,12 @@
       renderProgress();
       return;
     }
+    if (payload.type === "clip-cancelled") {
+      const item = state.progressItems[payload.index - 1];
+      if (item) item.status = "cancelled";
+      renderProgress();
+      return;
+    }
     if (payload.type === "done") {
       state.progress = 100;
       renderProgress();
@@ -807,26 +841,48 @@
   }
 
   function showDone(result) {
-    const imported = Array.isArray(result.results)
-      ? result.results.filter((entry) => entry.imported)
-      : [];
-    const failed = Array.isArray(result.results)
-      ? result.results.filter((entry) => !entry.imported)
-      : [];
+    const cancelled = Boolean(result.cancelled);
+    const entries = Array.isArray(result.results) ? result.results : [];
+    const imported = entries.filter((entry) => entry.imported);
+    const failed = entries.filter((entry) => !entry.imported && !entry.cancelled);
     state.doneSummary = result;
     state.lastErrors = result.errors || [];
     state.view = "done";
     state.converting = false;
-    $("doneTitle").textContent = failed.length
-      ? `${imported.length} of ${result.total} clips imported`
-      : `${imported.length} clip${imported.length === 1 ? "" : "s"} imported`;
-    $("doneList").innerHTML = result.results.map((entry) => {
+    state.cancelRequested = false;
+    if (cancelled) {
+      state.progressItems.forEach((item) => {
+        if (item.status !== "done" && item.status !== "error") item.status = "cancelled";
+      });
+    }
+    $("doneView").classList.toggle("is-cancelled", cancelled);
+    $("doneEyebrow").textContent = cancelled ? "CONVERSION CANCELLED" : "IMPORT COMPLETE";
+    $("doneHeading").textContent = cancelled ? "Conversion cancelled" : "Clips are in the bin";
+    $("doneLede").textContent = cancelled
+      ? imported.length
+        ? "MLV App was stopped. Completed clips are already in your bin; the interrupted clip's partial output was removed."
+        : "MLV App was stopped before a clip completed. The partial output from the interrupted clip was removed."
+      : "The clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.";
+    $("doneMark").innerHTML = cancelled ? CANCEL_SVG : CHECK_SVG;
+    $("doneTitle").textContent = cancelled
+      ? `${imported.length} of ${result.total} clips imported before cancel`
+      : failed.length
+        ? `${imported.length} of ${result.total} clips imported`
+        : `${imported.length} clip${imported.length === 1 ? "" : "s"} imported`;
+    $("doneList").innerHTML = entries.map((entry) => {
       if (entry.imported) {
         const clip = state.clips.find((candidate) => candidate.path.endsWith(`${entry.name}.MLV`) || candidate.path.endsWith(entry.name));
         return `<li><strong style="font-weight:590">${esc(entry.name)} <span>· ${entry.frames} frames</span></strong><span>${clip ? esc(formatDuration(clip)) : "imported"}</span></li>`;
       }
+      if (entry.cancelled) {
+        return `<li><strong style="font-weight:590">${esc(entry.name)}</strong><span>Cancelled</span></li>`;
+      }
       return `<li><strong style="font-weight:590">${esc(entry.name)}</strong><span style="color:var(--bad)">${esc(entry.error || "Failed")}</span></li>`;
     }).join("");
+    $("doneNext").textContent = cancelled
+      ? "Nothing else was imported. Use Convert more to try again; completed clips remain in the bin."
+      : "In Resolve, the imported clips now behave like any other media. Drop them on a timeline and start editing.";
+    $("goEditPage").disabled = imported.length === 0;
     $("contentScroll").scrollTop = 0;
     renderRail();
     renderView();
@@ -837,6 +893,7 @@
     const clips = selectedClips();
     if (clips.length === 0) return;
     state.converting = true;
+    state.cancelRequested = false;
     state.view = "progress";
     state.step = 3;
     state.progress = 0;
@@ -877,6 +934,10 @@
         bakeStretch: state.rawMode && state.bakeStretch,
       });
       state.converting = false;
+      if (result && result.cancelled) {
+        showDone(result);
+        return;
+      }
       if (!result || result.ok === false || (result.importedCount === 0 && result.errors && result.errors.length)) {
         state.view = "form";
         state.step = 3;
@@ -887,6 +948,7 @@
       showDone(result);
     } catch (error) {
       state.converting = false;
+      state.cancelRequested = false;
       state.view = "form";
       state.step = 3;
       renderAll();
@@ -905,6 +967,20 @@
   $("nextButton").addEventListener("click", () => {
     if (state.step < 3) goStep(state.step + 1);
     else startConversion();
+  });
+  $("cancelConversion").addEventListener("click", async () => {
+    if (!state.converting || state.cancelRequested) return;
+    state.cancelRequested = true;
+    renderRail();
+    renderProgress();
+    try {
+      await window.mlvBridge.cancel();
+    } catch (error) {
+      state.cancelRequested = false;
+      renderRail();
+      renderProgress();
+      toast(error && error.message ? error.message : String(error));
+    }
   });
 
   $("selectAll").addEventListener("click", () => {

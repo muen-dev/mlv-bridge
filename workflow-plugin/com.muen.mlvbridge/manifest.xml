@@ -3,7 +3,7 @@
     <Plugin>
         <Id>com.muen.mlvbridge</Id>
         <Name>MLV Bridge</Name>
-        <Version>0.3.0</Version>
+        <Version>0.4.0</Version>
         <Description>Convert Magic Lantern MLV clips to CinemaDNG and import them into DaVinci Resolve.</Description>
         <FilePath>main.js</FilePath>
     </Plugin>

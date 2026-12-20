@@ -1,6 +1,6 @@
 "use strict";
 
-const { app, BrowserWindow, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, nativeImage } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -9,6 +9,7 @@ const { spawn } = require("child_process");
 
 const PLUGIN_ID = "com.muen.mlvbridge";
 const PLUGIN_NAME = "MLV Bridge";
+app.setName(PLUGIN_NAME);
 const DEFAULT_PRESET = "Alexa Log-C";
 const PROFILE_NAMES = [
   "Standard",
@@ -36,6 +37,9 @@ try {
 let mainWindow = null;
 let resolveObj = null;
 let conversionRunning = false;
+let activeConversionProcess = null;
+let cancelRequested = false;
+let cancelKillTimer = null;
 
 // ---------------------------------------------------------------------------
 // Paths and configuration
@@ -404,6 +408,42 @@ function tail(text, maxLength = 1800) {
   return clean.length > maxLength ? clean.slice(-maxLength) : clean;
 }
 
+function cancelledError() {
+  const error = new Error("Conversion cancelled.");
+  error.code = "MLV_BRIDGE_CANCELLED";
+  return error;
+}
+
+function signalConversionProcess(signal) {
+  const child = activeConversionProcess;
+  if (!child || child.exitCode !== null || child.signalCode !== null) return false;
+  try {
+    if (process.platform === "win32") child.kill(signal);
+    else process.kill(-child.pid, signal);
+    return true;
+  } catch (_error) {
+    try {
+      child.kill(signal);
+      return true;
+    } catch (_fallbackError) {
+      return false;
+    }
+  }
+}
+
+function requestConversionCancel() {
+  if (!conversionRunning) return { ok: true, requested: false };
+  cancelRequested = true;
+  if (signalConversionProcess("SIGTERM") && !cancelKillTimer) {
+    cancelKillTimer = setTimeout(() => {
+      cancelKillTimer = null;
+      signalConversionProcess("SIGKILL");
+    }, 3000);
+    if (typeof cancelKillTimer.unref === "function") cancelKillTimer.unref();
+  }
+  return { ok: true, requested: true };
+}
+
 function convertClip(filePath, outputDir, converter, receipt, index, total, options = {}) {
   const video = Boolean(options.video);
   const presetIndex = Number.isInteger(options.presetIndex) ? options.presetIndex : 1;
@@ -424,9 +464,13 @@ function convertClip(filePath, outputDir, converter, receipt, index, total, opti
   if (options.bakeStretch && !video) args.push("--bake-stretch");
 
   return new Promise((resolve, reject) => {
-    let process;
+    let child;
     try {
-      process = spawn(converter, args, { cwd: path.dirname(converter) });
+      child = spawn(converter, args, {
+        cwd: path.dirname(converter),
+        detached: process.platform !== "win32",
+      });
+      activeConversionProcess = child;
     } catch (error) {
       reject(error);
       return;
@@ -479,20 +523,34 @@ function convertClip(filePath, outputDir, converter, receipt, index, total, opti
       }
     };
 
-    process.stdout.on("data", (chunk) => {
+    child.stdout.on("data", (chunk) => {
       const text = chunk.toString();
       stdout += text;
       for (const line of text.split(/\r?\n/)) handleLine(line);
     });
-    process.stderr.on("data", (chunk) => {
+    child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
     });
-    process.on("error", (error) => {
+    child.on("error", (error) => {
       if (pollTimer) clearInterval(pollTimer);
+      if (activeConversionProcess === child) activeConversionProcess = null;
+      if (cancelKillTimer) {
+        clearTimeout(cancelKillTimer);
+        cancelKillTimer = null;
+      }
       reject(new Error(`Could not start MLV App: ${error.message}`));
     });
-    process.on("close", (code) => {
+    child.on("close", (code) => {
       if (pollTimer) clearInterval(pollTimer);
+      if (activeConversionProcess === child) activeConversionProcess = null;
+      if (cancelKillTimer) {
+        clearTimeout(cancelKillTimer);
+        cancelKillTimer = null;
+      }
+      if (cancelRequested) {
+        reject(cancelledError());
+        return;
+      }
       if (video) {
         if (code !== 0 || !videoFile || !fs.existsSync(videoFile) || videoFrames <= 0) {
           const details = tail(stderr || stdout);
@@ -601,6 +659,7 @@ function buildRunReceipt(request) {
 async function convertAndImport(request) {
   if (conversionRunning) throw new Error("A conversion is already running.");
   conversionRunning = true;
+  cancelRequested = false;
   let temporaryReceiptDir = null;
   try {
     const files = Array.isArray(request.files) ? request.files : [];
@@ -636,8 +695,13 @@ async function convertAndImport(request) {
     const imported = [];
     const errors = [];
     const results = [];
+    let cancelled = false;
 
     for (let i = 0; i < files.length; i++) {
+      if (cancelRequested) {
+        cancelled = true;
+        break;
+      }
       const index = i + 1;
       const filePath = files[i];
       const name = path.basename(filePath);
@@ -687,7 +751,33 @@ async function convertAndImport(request) {
           folder: clip.clipFolder,
           frames: clip.frames,
         });
+        if (cancelRequested) {
+          cancelled = imported.length < files.length;
+          break;
+        }
       } catch (error) {
+        if (error && error.code === "MLV_BRIDGE_CANCELLED") {
+          cancelled = true;
+          // MLV App may leave a partial DNG sequence or movie for the
+          // interrupted clip. It was not imported; remove it so a retry
+          // starts from a clean folder. Completed clips are kept.
+          try {
+            fs.rmSync(path.join(outputDir, path.basename(filePath, path.extname(filePath))), {
+              recursive: true,
+              force: true,
+            });
+          } catch (_error) {
+            // Cancellation still succeeded; a leftover partial folder is harmless.
+          }
+          results.push({ name, imported: false, cancelled: true, error: "Cancelled" });
+          emitProgress({
+            type: "clip-cancelled",
+            index,
+            total: files.length,
+            name,
+          });
+          break;
+        }
         const message = error && error.message ? error.message : String(error);
         errors.push(`${name}: ${message}`);
         results.push({ name, imported: false, error: message });
@@ -701,14 +791,28 @@ async function convertAndImport(request) {
       }
     }
 
+    if (cancelRequested && imported.length < files.length) cancelled = true;
+    if (cancelled) {
+      for (let j = results.length; j < files.length; j++) {
+        results.push({
+          name: path.basename(files[j]),
+          imported: false,
+          cancelled: true,
+        });
+      }
+    }
+
     const summary = {
       importedCount: imported.length,
       total: files.length,
       importedFolders: imported,
       errors,
       results,
+      cancelled,
     };
-    emitProgress({ type: "done", imported: imported.length, total: files.length });
+    if (!cancelled) {
+      emitProgress({ type: "done", imported: imported.length, total: files.length });
+    }
     return summary;
   } finally {
     if (temporaryReceiptDir) {
@@ -718,6 +822,12 @@ async function convertAndImport(request) {
         // The run is already complete; a leftover temp file is harmless.
       }
     }
+    if (cancelKillTimer) {
+      clearTimeout(cancelKillTimer);
+      cancelKillTimer = null;
+    }
+    activeConversionProcess = null;
+    cancelRequested = false;
     conversionRunning = false;
   }
 }
@@ -904,6 +1014,8 @@ function registerIpcHandlers() {
     }
   });
 
+  ipcMain.handle("mlv:cancel", async () => requestConversionCancel());
+
   ipcMain.handle("mlv:openEditPage", async () => {
     const resolve = await getResolve();
     return await resolve.OpenPage("edit");
@@ -935,6 +1047,12 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === "darwin" && app.dock) {
+    const dockIcon = nativeImage.createFromPath(
+      path.join(__dirname, "assets", "icon-512.png")
+    );
+    if (!dockIcon.isEmpty()) app.dock.setIcon(dockIcon);
+  }
   registerIpcHandlers();
   createWindow();
 });
@@ -948,6 +1066,7 @@ app.on("activate", () => {
 });
 
 app.on("before-quit", () => {
+  if (conversionRunning) requestConversionCancel();
   try {
     if (wi && typeof wi.CleanUp === "function") wi.CleanUp();
   } catch (_error) {

@@ -315,3 +315,21 @@ Prototype-only content stays in `design/`.
   (copyright THUY QUANG PHAM), with explicit third-party carve-outs for the
   MLV App helper, CC BY-SA 4.0 icon, and Blackmagic SDK node. Set the plugin
   package SPDX field to `GPL-3.0-or-later` and updated the README/PRD notes.
+- 2026-12-20: added **Cancel conversion** for v0.4.0. `main.js` now tracks
+  the active MLV App child process group, sets `cancelRequested`, sends
+  SIGTERM with a 3-second SIGKILL fallback, rejects the current clip as
+  cancelled, removes that clip's partial output folder, keeps completed
+  imports, and returns a cancelled summary. Added `mlv:cancel` IPC/preload,
+  progress Cancel button, Cancelling state, cancelled summary view, and
+  cancelled rail counts. Also set the macOS Dock icon from
+  `assets/icon-512.png` with `app.dock.setIcon`.
+- 2026-12-20: tests before release. Node harness against the real main process
+  (fake MLV App): cancel killed the process, removed the partial folder,
+  returned cancelled results, and a subsequent run completed normally.
+  In Resolve Studio: M16-1626 raw conversion/import completed; a real
+  Alexa Log-C conversion was cancelled from the progress button and showed
+  `Conversion cancelled` / `0 of 1 clips imported before cancel`. That run
+  exposed the left-rail count still saying Imported/1 clip; fixed renderRail
+  to use doneSummary counts and rechecked the cancelled state in the live
+  preview (0 of 2 imported; both items Cancelled). Saved the preview at
+  `design/wizard-live-cancel-state.jpg`.

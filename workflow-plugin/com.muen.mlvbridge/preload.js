@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld("mlvBridge", {
   chooseReceipt: () => ipcRenderer.invoke("mlv:chooseReceipt"),
   chooseConverter: () => ipcRenderer.invoke("mlv:chooseConverter"),
   convert: (request) => ipcRenderer.invoke("mlv:convert", request),
+  cancel: () => ipcRenderer.invoke("mlv:cancel"),
   openEditPage: () => ipcRenderer.invoke("mlv:openEditPage"),
   onProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);

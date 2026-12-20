@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MLV Bridge</title>
   <link rel="icon" type="image/png" href="assets/icon-256.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=cancel-1">
 </head>
 <body>
 <main class="stage">
@@ -52,7 +52,7 @@
               <span class="status-sub" id="railStatusSub">Connected on this Mac</span>
             </div>
           </div>
-          <div class="rail-meta"><span>Build</span><span>v0.3</span></div>
+          <div class="rail-meta"><span>Build</span><span>v0.4.0</span></div>
         </div>
       </aside>
 
@@ -296,16 +296,20 @@
               <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
               <div class="progress-list" id="progressList"></div>
             </div>
+            <div class="progress-actions">
+              <button class="btn ghost" id="cancelConversion" type="button">Cancel conversion</button>
+              <span class="progress-hint" id="cancelHint">Stops the current clip; completed imports are kept.</span>
+            </div>
           </section>
 
           <!-- Simulated completion -->
           <section class="done-view" id="doneView">
-            <span class="eyebrow">IMPORT COMPLETE</span>
-            <h1>Clips are in the bin</h1>
-            <p class="lede">The clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
+            <span class="eyebrow" id="doneEyebrow">IMPORT COMPLETE</span>
+            <h1 id="doneHeading">Clips are in the bin</h1>
+            <p class="lede" id="doneLede">The clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
             <div class="done-card">
               <div class="done-head">
-                <div class="done-mark" aria-hidden="true">
+                <div class="done-mark" id="doneMark" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
                 </div>
                 <div>
@@ -319,7 +323,7 @@
                 <button class="btn ghost" id="convertMore" type="button">Convert more</button>
               </div>
             </div>
-            <p class="done-next">In Resolve, the imported clips now behave like any other media. Drop them on a timeline and start editing.</p>
+            <p class="done-next" id="doneNext">In Resolve, the imported clips now behave like any other media. Drop them on a timeline and start editing.</p>
           </section>
         </div>
 
@@ -335,8 +339,8 @@
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="mock-bridge.js"></script>
-  <script src="renderer.js"></script>
+  <script src="mock-bridge.js?v=cancel-1"></script>
+  <script src="renderer.js?v=cancel-1"></script>
   <script>
     (() => {
       const params = new URLSearchParams(location.search);
@@ -352,6 +356,12 @@
       }
       if (params.get("next") === "1") {
         setTimeout(() => document.getElementById("nextButton").click(), 1500);
+      }
+      if (params.get("convert") === "1") {
+        setTimeout(() => document.getElementById("nextButton").click(), 1500);
+      }
+      if (params.get("cancel") === "1") {
+        setTimeout(() => document.getElementById("cancelConversion").click(), 1900);
       }
     })();
   </script>
