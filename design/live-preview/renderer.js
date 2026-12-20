@@ -478,7 +478,7 @@
         ? "Scanning…"
         : `${state.selected.size} of ${total} selected`;
     $("railPresetCaption").textContent = state.rawMode
-      ? "Raw CinemaDNG"
+      ? state.bakeStretch ? "Raw · baked" : "Raw CinemaDNG"
       : preset.placeholder ? "Choose a preset" : preset.name;
     $("railSaveCaption").textContent = state.view === "done"
       ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in bin`
