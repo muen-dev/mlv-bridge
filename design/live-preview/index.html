@@ -101,7 +101,7 @@
             <header>
               <span class="eyebrow">STEP 2 OF 3</span>
               <h1>MLV App preset</h1>
-              <p class="lede">Choose the same Profile Preset you’d pick inside MLV App. Everything else in MLV App stays at its default.</p>
+              <p class="lede">Choose an MLV App preset for a processed master, or write raw CinemaDNG for Resolve color management.</p>
             </header>
 
             <div class="preset-layout">
@@ -121,7 +121,7 @@
                   <p class="target-copy" id="targetCopy">Matches an ARRI Color Space timeline in Resolve. Use it when the MLV clips need to sit beside ARRI log footage.</p>
                   <p class="target-note">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.2M12 7.5v.2"/></svg>
-                    <span>This is a color-space transform for matching footage, not a creative look.</span>
+                    <span id="targetNote">This is a color-space transform for matching footage, not a creative look.</span>
                   </p>
                 </div>
 
@@ -236,7 +236,7 @@
                 <span>Lens adapter</span>
                 <select id="lensSelect" aria-label="Lens adapter squeeze">
                   <option value="1">None · 1.00×</option>
-                  <option value="1.33">1.33× anamorphic</option>
+                  <option value="1.3333">1.33× anamorphic</option>
                   <option value="1.5">1.50× anamorphic</option>
                   <option value="1.75">1.75× anamorphic</option>
                   <option value="2">2.00× anamorphic</option>
@@ -252,7 +252,7 @@
                 <span class="summary-value"><strong id="step3ClipCount">2 clips</strong><small id="step3FrameCount">669 frames</small></span>
               </div>
               <div class="summary-row">
-                <span class="summary-key">Profile Preset</span>
+                <span class="summary-key" id="profileSummaryKey">Profile Preset</span>
                 <span class="summary-value"><strong id="step3Preset">Alexa Log-C</strong><small id="step3PresetSpace">ARRI Wide Gamut 3 / LogC3</small></span>
               </div>
               <div class="summary-row">
@@ -270,7 +270,7 @@
           <section class="progress-view" id="progressView" aria-live="polite">
             <span class="eyebrow">IMPORTING · 3 OF 3</span>
             <h1>Converting clips</h1>
-            <p class="lede">MLV App is rendering through your Profile Preset. Resolve imports each clip as soon as its file is complete.</p>
+            <p class="lede" id="progressLede">MLV App is rendering through your Profile Preset. Resolve imports each clip as soon as its file is complete.</p>
             <div class="progress-card">
               <div class="progress-title-row">
                 <div class="progress-clip" id="progressClip">M19-1257.MLV</div>
@@ -286,7 +286,7 @@
           <section class="done-view" id="doneView">
             <span class="eyebrow">IMPORT COMPLETE</span>
             <h1>Clips are in the bin</h1>
-            <p class="lede">The processed clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
+            <p class="lede">The clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
             <div class="done-card">
               <div class="done-head">
                 <div class="done-mark" aria-hidden="true">
@@ -323,9 +323,13 @@
   <script src="renderer.js"></script>
   <script>
     (() => {
-      const step = Number(new URLSearchParams(location.search).get("step"));
+      const params = new URLSearchParams(location.search);
+      const step = Number(params.get("step"));
       if (step === 2 || step === 3) {
         setTimeout(() => document.getElementById("tab" + step).click(), 500);
+      }
+      if (params.get("raw") === "1") {
+        setTimeout(() => document.querySelector("[data-raw-option]").click(), 900);
       }
     })();
   </script>

@@ -59,8 +59,8 @@ Prototype-only content stays in `design/`.
 |---|---|---|
 | B1 | Replace stacked-card panel with the blue-accent wizard + vertical rail. | Done — installed and opened in Resolve |
 | B2 | Step 1: folder picker, recursive scan, real thumbnails, selection, loading/empty states. | Done — live Resolve run loaded card folder + both M19 thumbnails; selection works |
-| B3 | Step 2: MLV App Profile Preset list; selection state and explanation; Advanced accordion with RAW Correction. | Done — live list/Advanced present; preset rendered in export; Advanced receipt verified |
-| B4 | Step 3: save folder, recipe in Advanced, auto-aspect summary, lens override, Convert & Import. | Done — live auto aspect 1×3 → 3×; lens override verified via engine test; processed import live |
+| B3 | Step 2: MLV App Profile Preset list; selection state and explanation; Advanced accordion with RAW Correction. | Done — live list/Advanced present; preset rendered in export; Advanced receipt verified; **No preset — raw CinemaDNG** option added |
+| B4 | Step 3: save folder, recipe in Advanced, auto-aspect summary, lens override, Convert & Import. | Done — live auto aspect 1×3 → 3×; lens override verified via engine test; processed import live; raw path wired through panel IPC |
 | B5 | Progress + completion states matching the approved prototype. | Done — live background progress + success state verified |
 | B6 | Persist last folder, output folder, preset, advanced overrides. | Done in source — preset/lens/advanced now saved + read back |
 | B7 | Handle errors: no MLV, thumbnail failure, preset unavailable, converter missing, conversion/import failure. | Todo |
@@ -164,3 +164,11 @@ Prototype-only content stays in `design/`.
 - 2026-12-20: created public bridge repo `muen-dev/mlv-bridge` (initial commit
   `10d4cf2`, v0.3 status commit `d202c0b`) and public source fork
   `muen-dev/MLV-App`, pushing branch `resolve-bridge` at `57fb4f2`.
+- 2026-12-20: added **No preset — raw CinemaDNG** to Step 2. `rawMode` is
+  persisted; Step 3 switches to DNG sequence copy, audio stays as WAV sidecar;
+  renderer sends `exportMode: cdng` with no processed preset. Browser preview
+  passed with no console errors (screenshot `design/wizard-live-step2-raw.jpg`).
+  Panel-IPC harness on 700D clip produced numbered DNGs, applied lens 1.3333×
+  via `DefaultScale 1.333333333 1`, and returned the DNG folder for import.
+  Installed root files match source. Live Resolve UI check was deferred because
+  Resolve had the Clip Attributes dialog open and the SD card was unmounted.

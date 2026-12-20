@@ -618,6 +618,24 @@
       font-weight: 600;
     }
     .preset-row.is-placeholder { color: #626b7e; font-style: italic; }
+    .preset-row.preset-row-raw {
+      border-color: var(--line);
+      background: #1b202a;
+      color: #dce8fc;
+    }
+    .preset-row.preset-row-raw:hover { border-color: var(--line-strong); }
+    .preset-row.preset-row-raw.is-selected { border-color: var(--accent-line); }
+    .raw-label { display: flex; align-items: center; gap: 7px; }
+    .raw-chip {
+      padding: 2px 4px;
+      border: 1px solid #44516a;
+      border-radius: 4px;
+      color: #9db8e6;
+      font-size: 8px;
+      font-weight: 730;
+      letter-spacing: 0.07em;
+    }
+    .preset-rule { height: 1px; margin: 3px 2px 4px; background: #272c37; }
     .preset-row .row-check {
       width: 13px;
       height: 13px;

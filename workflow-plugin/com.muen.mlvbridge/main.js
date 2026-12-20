@@ -617,12 +617,14 @@ async function convertAndImport(request) {
     const receiptForRun = buildRunReceipt(request);
     temporaryReceiptDir = receiptForRun.directory || null;
     const exportMode = request.exportMode || (request.preset ? "video" : "cdng");
+    const rawMode = exportMode === "cdng";
     const presetName = request.preset || config.preset || DEFAULT_PRESET;
     const presetIndex = profileIndexForName(presetName);
     saveConfig({
       output_dir: outputDir,
       receipt: request.receipt || "",
       preset: presetName,
+      rawMode,
       lens: Number(request.lens) || 1,
       advanced: request.advanced || config.advanced || null,
       mlv_app: converter,
@@ -732,6 +734,7 @@ function registerIpcHandlers() {
       clips: cardFiles,
       lastFolder: config.last_input_folder || "",
       preset: config.preset || DEFAULT_PRESET,
+      rawMode: Boolean(config.rawMode),
       profiles: PROFILE_NAMES,
       lens: config.lens || 1,
       advanced: config.advanced || null,

@@ -16,7 +16,8 @@ install or launch the MLV App app separately.
 2. **MLV App preset** — choose from MLV App's Profile Preset list. The default
    is **Alexa Log-C / ARRI Wide Gamut 3 / LogC3**. Advanced contains the RAW
    Correction overrides (Chroma Smooth, Dual ISO, focus pixels, bad pixels,
-   dark frame) and an optional `.marxml` recipe.
+   dark frame) and an optional `.marxml` recipe. Choose **No preset — raw
+   CinemaDNG** instead when you want to load raw sensor data into Resolve.
 3. **Save & Import** — choose the output folder, see the auto-detected aspect
    correction, optionally add a lens-adapter squeeze, then **Convert & Import**.
 
@@ -24,6 +25,11 @@ The result is a `.mov` named like
 `<output>/<clip>/<clip>_AlexaLogC.mov`: ProRes 4444, 12-bit 4:4:4, with audio
 muxed when the MLV has audio. Resolve imports the movie file into the current
 bin. **Go to Edit page** hands off to the Edit page.
+
+The raw path writes `<output>/<clip>/<clip>_NNNNNN.dng` (plus `.wav` when
+present) and imports that DNG sequence folder instead. It applies the same
+automatic readout stretch and optional lens/RAW-Correction receipt, but no
+Profile Preset is baked in.
 
 The auto aspect rule is from MLV metadata: a 1×3 readout becomes a 3× width
 correction (for example 1376×2322 → 4128×2322). A 1.33× lens adapter is a
@@ -68,9 +74,9 @@ ignored by Git.
 
 ## Current limits / release notes
 
-- The panel's normal path is MLV App **Profile Preset → ProRes 4444**. Raw
-  CinemaDNG export remains available through the Scripts-menu fallback and the
-  headless CLI, not as a wizard preset choice.
+- Step 2 offers both **Profile Preset → processed ProRes 4444** and **No preset
+  — raw CinemaDNG**. The Scripts-menu fallback and headless CLI still expose the
+  raw path separately.
 - Conversion is sequential and there is no Cancel button yet. Progress updates
   while the panel is in the background.
 - Outputs are re-exported; resume/append is not wired into the wizard.
@@ -128,6 +134,8 @@ Live Resolve run on 2026-12-19:
 The original browser design mock remains at
 `design/wizard-prototype.html`. The working renderer can be previewed without
 Resolve at `design/live-preview/index.html`.
+
+Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-step2-raw.jpg).
 
 ## Source and design docs
 

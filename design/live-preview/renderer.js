@@ -40,6 +40,7 @@
     manual: false,
     scanning: false,
     presetName: "Alexa Log-C",
+    rawMode: false,
     outputDir: "",
     receipt: "",
     converter: "",
@@ -225,8 +226,14 @@
 
   function renderPresetList() {
     const list = $("presetList");
-    list.innerHTML = PRESETS.map((preset) => {
-      const selected = preset.name === state.presetName;
+    const rawRow = `
+      <button class="preset-row preset-row-raw ${state.rawMode ? "is-selected" : ""}" type="button" role="option" aria-selected="${state.rawMode}" data-raw-option="true">
+        <span class="raw-label"><span class="raw-chip">RAW</span>No preset — raw CinemaDNG</span>
+        <svg class="row-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+      <div class="preset-rule"></div>`;
+    list.innerHTML = rawRow + PRESETS.filter((preset) => !preset.placeholder).map((preset) => {
+      const selected = !state.rawMode && preset.name === state.presetName;
       return `
         <button class="preset-row ${selected ? "is-selected" : ""} ${preset.placeholder ? "is-placeholder" : ""}" type="button" role="option" aria-selected="${selected}" data-preset="${esc(preset.name)}">
           <span>${esc(preset.name)}</span>
@@ -237,12 +244,32 @@
 
   function renderPresetDetails() {
     const preset = currentPreset();
-    $("targetTitle").textContent = preset.placeholder ? "No preset yet" : preset.name;
-    $("targetSpace").textContent = preset.space;
-    $("targetCopy").textContent = preset.copy;
-    $("railPresetCaption").textContent = preset.placeholder ? "Choose a preset" : preset.name;
-    $("step3Preset").textContent = preset.placeholder ? "No preset" : preset.name;
-    $("step3PresetSpace").textContent = preset.space;
+    const target = state.rawMode
+      ? {
+          name: "Raw CinemaDNG",
+          space: "No Profile Preset",
+          copy: "MLV App writes the sensor frames as numbered CinemaDNG sequences. Use Resolve color management to apply the transform; no MLV App Profile Preset is baked in.",
+        }
+      : preset;
+    $("targetTitle").textContent = state.rawMode
+      ? target.name
+      : preset.placeholder ? "No preset yet" : preset.name;
+    $("targetSpace").textContent = target.space;
+    $("targetCopy").textContent = target.copy;
+    $("railPresetCaption").textContent = state.rawMode
+      ? "Raw CinemaDNG"
+      : preset.placeholder ? "Choose a preset" : preset.name;
+    $("step3Preset").textContent = state.rawMode
+      ? "Raw CinemaDNG"
+      : preset.placeholder ? "No preset" : preset.name;
+    $("step3PresetSpace").textContent = state.rawMode ? "No profile — raw sensor frames" : preset.space;
+    $("profileSummaryKey").textContent = state.rawMode ? "Output" : "Profile Preset";
+    $("targetNote").textContent = state.rawMode
+      ? "Raw path: no Profile Preset is baked. Interpret the DNGs in Resolve Color Management."
+      : "This is a color-space transform for matching footage, not a creative look.";
+    document.querySelector(".default-note").textContent = state.rawMode
+      ? "Raw path: MLV App writes numbered CinemaDNGs; color interpretation is left to Resolve."
+      : "No advanced changes? MLV App runs with only this Profile Preset and its defaults for everything else.";
   }
 
   function advancedChanged() {
@@ -289,6 +316,9 @@
 
   function estimateSizeText(clips) {
     if (clips.length === 0) return "Choose clips to confirm the output.";
+    if (state.rawMode) {
+      return "Raw CinemaDNG sequences stay here — Resolve imports each clip folder. Audio is kept beside the DNGs.";
+    }
     return "Processed ProRes 4444 files stay here — Resolve imports them. Audio is included when present.";
   }
 
@@ -338,10 +368,14 @@
     $("outputPath").textContent = state.outputDir || "No save folder chosen";
     $("outputPath").title = state.outputDir || "";
     $("saveHint").textContent = estimateSizeText(clips);
+    $("audioSummary").textContent = state.rawMode
+      ? "Keep .wav beside the DNGs"
+      : "Audio included in the .mov when present";
   }
 
   function renderRail() {
     const preset = currentPreset();
+    const needsPreset = !state.rawMode && preset.placeholder;
     const activeStep = state.view === "form" ? state.step : 3;
     const inFlow = state.view !== "form";
     document.querySelectorAll(".step-tab").forEach((tab) => {
@@ -351,7 +385,7 @@
       tab.setAttribute("aria-selected", String(step === activeStep));
       tab.disabled = inFlow ||
         (step > 1 && state.selected.size === 0) ||
-        (step === 3 && preset.placeholder);
+        (step === 3 && needsPreset);
     });
 
     const total = validClips().length;
@@ -360,7 +394,9 @@
       : state.scanning
         ? "Scanning…"
         : `${state.selected.size} of ${total} selected`;
-    $("railPresetCaption").textContent = preset.placeholder ? "Choose a preset" : preset.name;
+    $("railPresetCaption").textContent = state.rawMode
+      ? "Raw CinemaDNG"
+      : preset.placeholder ? "Choose a preset" : preset.name;
     $("railSaveCaption").textContent = state.view === "done"
       ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in bin`
       : state.view === "progress"
@@ -375,7 +411,7 @@
       document.querySelector(".status-dot").style.background = "var(--bad)";
     } else if (state.view === "progress") {
       $("railStatusTitle").textContent = "MLV App working";
-      $("railStatusSub").textContent = "Writing CinemaDNG";
+      $("railStatusSub").textContent = state.rawMode ? "Writing CinemaDNG" : "Rendering with MLV App";
       document.querySelector(".status-dot").style.background = "";
     } else if (state.view === "done") {
       $("railStatusTitle").textContent = "Import complete";
@@ -412,15 +448,17 @@
       next.disabled = state.selected.size === 0 || state.scanning;
     } else if (state.step === 2) {
       next.textContent = "Next: Save & import";
-      next.disabled = currentPreset().placeholder;
+      next.disabled = !state.rawMode && currentPreset().placeholder;
     } else {
       next.innerHTML = 'Convert &amp; Import <span aria-hidden="true">→</span>';
-      next.disabled = state.selected.size === 0 || currentPreset().placeholder || state.converting;
+      next.disabled = state.selected.size === 0 || (!state.rawMode && currentPreset().placeholder) || state.converting;
     }
     $("footerNote").textContent = state.step === 1
       ? "Your card is read-only. Files are written only to the save folder."
       : state.step === 2
-        ? "Everything except the chosen Profile Preset remains at MLV App defaults."
+        ? state.rawMode
+          ? "Raw CinemaDNG — no Profile Preset is applied. Use Resolve color management."
+          : "Everything except the chosen Profile Preset remains at MLV App defaults."
         : "Runs locally. No files are uploaded; Resolve imports into the current bin.";
   }
 
@@ -468,7 +506,7 @@
   function goStep(step) {
     if (state.view !== "form") return;
     if (step > 1 && state.selected.size === 0) return;
-    if (step > 2 && currentPreset().placeholder) return;
+    if (step > 2 && !state.rawMode && currentPreset().placeholder) return;
     state.step = Math.max(1, Math.min(3, step));
     $("contentScroll").scrollTop = 0;
     renderAll();
@@ -593,7 +631,9 @@
       toast("Pick a Profile Preset to set the color target.");
       return;
     }
-    if (state.presetName === name) return;
+    const wasRaw = state.rawMode;
+    state.rawMode = false;
+    if (!wasRaw && state.presetName === name) return;
     state.presetName = name;
     renderPresetList();
     renderPresetDetails();
@@ -601,6 +641,16 @@
     renderRail();
     renderView();
     refreshPreviewsForPreset();
+  }
+
+  function selectRaw() {
+    if (state.rawMode) return;
+    state.rawMode = true;
+    renderPresetList();
+    renderPresetDetails();
+    renderStepThree();
+    renderRail();
+    renderView();
   }
 
   // ---------------------------------------------------------------------
@@ -709,6 +759,9 @@
       index: index + 1,
       status: "waiting",
     }));
+    $("progressLede").textContent = state.rawMode
+      ? "MLV App is writing the CinemaDNG sequence. Resolve imports each clip folder as soon as its frames are complete."
+      : "MLV App is rendering through your Profile Preset. Resolve imports each clip as soon as its file is complete.";
     $("contentScroll").scrollTop = 0;
     renderRail();
     renderView();
@@ -725,8 +778,8 @@
         files: clips.map((clip) => clip.path),
         outputDir: state.outputDir,
         receipt: state.receipt || null,
-        exportMode: "video",
-        preset: state.presetName,
+        exportMode: state.rawMode ? "cdng" : "video",
+        preset: state.rawMode ? null : state.presetName,
         lens: state.lens,
         advanced,
       });
@@ -794,6 +847,11 @@
   $("changeFolder").addEventListener("click", chooseFolder);
   $("chooseFiles").addEventListener("click", chooseFiles);
   $("presetList").addEventListener("click", (event) => {
+    const rawButton = event.target.closest("[data-raw-option]");
+    if (rawButton) {
+      selectRaw();
+      return;
+    }
     const button = event.target.closest("[data-preset]");
     if (button) selectPreset(button.dataset.preset);
   });
@@ -909,6 +967,7 @@
       if (initial.preset && presetFor(initial.preset) && !presetFor(initial.preset).placeholder) {
         state.presetName = initial.preset;
       }
+      if (initial.rawMode) state.rawMode = true;
       renderAll();
       if (Array.isArray(initial.clips) && initial.clips.length > 0) {
         await autoLoadCardClips(initial.clips, state.presetName);
