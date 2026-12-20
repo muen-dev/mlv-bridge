@@ -269,3 +269,9 @@ Prototype-only content stays in `design/`.
   green-to-red transitions stay vivid instead of olive. Rebuilt every icon
   raster/iconset/icns/brand mark/preview, verified 38 px wizard view, updated
   docs, installed (cmp 0) and committed.
+- 2026-12-20: turned the 7 filled M regions into three glossy objects — gold
+  left leg, green V center, red right leg — each with its own light-to-deep
+  vertical gradient. Added a soft white top-left rim highlight and a subtle
+  inner shadow (derived from blurred-mask gradients) for a little 3D depth.
+  Rebuilt all assets, preview and installed plugin; verified 38 px wizard view
+  and committed.

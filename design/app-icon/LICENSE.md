@@ -20,6 +20,9 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
   enclosed parts with the shared red-orange → gold → green three-stop gradient.
 - Reoriented that gradient to the Resolve droplet arrangement: green at the
   top, gold at lower-left, red at lower-right.
+- Grouped the fill into three glossy objects (gold left leg, green center V,
+  red right leg) and added white top-left rim highlights and subtle inner
+  shadows for depth.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.
