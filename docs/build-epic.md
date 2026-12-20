@@ -333,3 +333,10 @@ Prototype-only content stays in `design/`.
   to use doneSummary counts and rechecked the cancelled state in the live
   preview (0 of 2 imported; both items Cancelled). Saved the preview at
   `design/wizard-live-cancel-state.jpg`.
+- 2026-12-20: cut **MLV Bridge v0.4.0** with Cancel conversion and macOS Dock
+  app icon. DMG built from the committed tree plus the stapled arm64 helper,
+  Developer ID signed; Apple notarization submission
+  `44d48117-a66d-450d-9887-f3aa3510aba4` Accepted; stapled. Gatekeeper:
+  `accepted / Notarized Developer ID`. Payload verified: manifest/package
+  0.4.0, cancel code present, inner helper valid+stapled+accepted, installer
+  syntax OK. SHA-256 `7dc580d21b2ec8b320873c5696fe82963af7928ab0c2c32307f76900c0e8311e`.
