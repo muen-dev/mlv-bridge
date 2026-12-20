@@ -14,3 +14,6 @@ mlv_bridge_config.json
 __pycache__/
 *.pyc
 *.log
+
+# Local prototype artifacts (16 MB DNG + generated preview; not source)
+design/baked-eos-m-4128-first-frame.dng

@@ -35,6 +35,15 @@ The auto aspect rule is from MLV metadata: a 1×3 readout becomes a 3× width
 correction (for example 1376×2322 → 4128×2322). A 1.33× lens adapter is a
 separate optional choice, not inferred from metadata.
 
+**Resolve raw-DNG limitation (verified 2026-12-20):** Resolve ignores the DNG
+`DefaultScale` pixel-aspect tag. Raw EOS M 1×3 clips still import with
+`PAR = Square` and need Clip Attributes → Pixel Aspect Ratio → 3.0 unless the
+stretch is baked into the DNG pixels. 70D 3×3 clips (sampling ratio 1.0, e.g.
+1832×1220) need no correction and import naturally. A single-frame baked EOS M
+prototype at `design/baked-eos-m-4128-first-frame.dng` (4128×2322, valid RGGB,
+`PAR = Square` in Resolve) works; see `design/baked-eos-m-4128-preview.jpg`.
+That baked-stretch path is not yet integrated into the MLV App exporter.
+
 ## Install (one package)
 
 From this folder run:

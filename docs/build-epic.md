@@ -172,3 +172,19 @@ Prototype-only content stays in `design/`.
   via `DefaultScale 1.333333333 1`, and returned the DNG folder for import.
   Installed root files match source. Live Resolve UI check was deferred because
   Resolve had the Clip Attributes dialog open and the SD card was unmounted.
+- 2026-12-20: **Resolve ignores DNG `DefaultScale` for PAR.** Imported the
+  auto-stretched 1376×2322 M19 DNG (DefaultScale 3 1) into Resolve: it reports
+  `Resolution=1376x2322`, `PAR=Square`; `SetClipProperty('PAR','3')` returns
+  false. Manual Clip Attributes PAR 3.0 works (old timeline DNG set and applied).
+  EOS M card now unmounted; 70D card inserted.
+- 70D card (16 clips): RAWC sensor 5472×3648, binning/skipping x=3/3, y=3/3 →
+  ratio 1.0. Actual clips include 1832×1030 (16:9) and `M19-2345` 1832×1220
+  (3:2, 15 frames). Raw test of M19-2345: 15 DNGs, 0.4 s; Resolve import reports
+  1832×1220, Square PAR, 23.976 fps, DNG — natural geometry with no override.
+- Single-frame **baked-stretch DNG prototype** built from the EOS M raw DNG:
+  unpacked 14-bit big-endian RGGB, 3× horizontally upsampled each Bayer plane
+  into valid 4128×2322 RGGB, rewrote width/crop/active/strip tags. DNG roundtrip
+  verified byte-for-byte before resampling. Resolve imports
+  `design/baked-eos-m-4128-first-frame.dng` as **4128×2322, PAR Square, 23.976
+  fps, DNG**; macOS raw decode preview at `design/baked-eos-m-4128-preview.jpg`.
+  This is a standalone prototype, not yet wired into the exporter.
