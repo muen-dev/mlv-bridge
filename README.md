@@ -169,10 +169,11 @@ Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live
 The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
 Commons (1000×1000 source, CC BY-SA 4.0). The Resolve droplet cluster has been
 removed and replaced with a **reshaped M outline** based on the user’s final
-outline sketch. The fill groups its seven enclosed parts into **three glossy
-objects** — a gold left leg, a green V center, and a red right leg. Each has
-its own light-to-deep gradient plus a soft white top-left rim highlight and
-inner shadow; the dark outline strokes are kept intact.
+outline sketch. The fill groups its seven enclosed parts into **two glossy
+objects** — one outer, two-legged Λ form with a gold → orange → red gradient
+across it, and a green center V as the second object. Both have a soft white
+top-left rim highlight and inner shadow; the dark outline strokes are kept
+intact.
 
 The navy interior was reconstructed from the surrounding tile background and
 the Resolve rainbow rim is preserved. See the size proof at

@@ -275,3 +275,8 @@ Prototype-only content stays in `design/`.
   inner shadow (derived from blurred-mask gradients) for a little 3D depth.
   Rebuilt all assets, preview and installed plugin; verified 38 px wizard view
   and committed.
+- 2026-12-20: user chose the two-object variant. Merged the left and right leg
+  groups into one outer, two-legged Λ form with a gold → orange → red
+  horizontal gradient and shared vertical shading; the green center V remains
+  the second object. Kept white rim highlights and inner shadows for both.
+  Rebuilt all icons, preview and installed plugin; verified 38 px wizard view.
