@@ -14,6 +14,8 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
   surrounding tile background, and replaced the central region with an
   **interlocking outline MLV monogram** based on a sketch supplied by the user.
 - Applied a red-orange → gold → green gradient to the monogram.
+- Cut the large central triangular fill and its top/edge outline from the
+  monogram so the M and V strokes are visible.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

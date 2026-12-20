@@ -248,3 +248,8 @@ Prototype-only content stays in `design/`.
   sizes, `.iconset`, `AppIcon.icns`, `brand-mark.png` and preview sheet.
   Updated CC BY-SA modification notes, README and THIRD_PARTY_NOTICES. Live
   preview at 38 px passed; installed assets cmp 0.
+- 2026-12-20 (triangle cut): cut the large central triangular fill and its
+  top/edge outline from the sketch-derived monogram so the M and V strokes are
+  visible. Rebuilt all icon sizes/iconset/icns/brand-mark/preview, updated
+  license modification note and README, refreshed the 38 px wizard screenshot,
+  installed assets (cmp 0) and committed.
