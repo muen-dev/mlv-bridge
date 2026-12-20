@@ -1,0 +1,136 @@
+# MLV Bridge for DaVinci Resolve
+
+An in-Resolve, three-step wizard that turns Magic Lantern `.MLV` clips into
+processed, edit-ready ProRes 4444 masters using MLV App's own engine, then
+imports them into the current Media Pool bin.
+
+MLV App is bundled inside MLV Bridge. Users install **one package** and never
+install or launch the MLV App app separately.
+
+![MLV Bridge wizard running in Resolve](design/resolve-wizard-step1.webp)
+
+## What it does
+
+1. **Clips** — pick a folder on the card (or individual MLV files), let MLV App
+   render real thumbnails, then select the clips.
+2. **MLV App preset** — choose from MLV App's Profile Preset list. The default
+   is **Alexa Log-C / ARRI Wide Gamut 3 / LogC3**. Advanced contains the RAW
+   Correction overrides (Chroma Smooth, Dual ISO, focus pixels, bad pixels,
+   dark frame) and an optional `.marxml` recipe.
+3. **Save & Import** — choose the output folder, see the auto-detected aspect
+   correction, optionally add a lens-adapter squeeze, then **Convert & Import**.
+
+The result is a `.mov` named like
+`<output>/<clip>/<clip>_AlexaLogC.mov`: ProRes 4444, 12-bit 4:4:4, with audio
+muxed when the MLV has audio. Resolve imports the movie file into the current
+bin. **Go to Edit page** hands off to the Edit page.
+
+The auto aspect rule is from MLV metadata: a 1×3 readout becomes a 3× width
+correction (for example 1376×2322 → 4128×2322). A 1.33× lens adapter is a
+separate optional choice, not inferred from metadata.
+
+## Install (one package)
+
+From this folder run:
+
+```sh
+./install.command
+```
+
+It installs:
+
+- the Resolve Workflow Integration panel;
+- the bundled MLV App helper at
+  `workflow-plugin/com.muen.mlvbridge/engine/MLV App.app`;
+- the Scripts-menu fallback (`MLV Bridge.py`).
+
+macOS asks for one administrator approval for the panel folder. Restart Resolve,
+then open **Workspace → Workflow Integrations → MLV Bridge**.
+
+No separate MLV App install is required. For development, `MLV_APP_BIN` or a
+`mlv_app` entry in `~/Library/Application Support/MLV Bridge/config.json` can
+override the bundled helper.
+
+The built helper bundle is not committed to this Git repository: it is the
+`muen-dev/MLV-App` fork branch `resolve-bridge` built and packaged with
+`macdeployqt`, FFmpeg, Developer ID signing, notarization and stapling. The
+checked-in panel source and installer are the wrapper; the local installed
+helper lives at `workflow-plugin/com.muen.mlvbridge/engine/MLV App.app` and is
+ignored by Git.
+
+## Requirements
+
+- macOS; Resolve Studio for the Workflow Integration panel (tested on Resolve
+  Studio 21.1.0.14)
+- An open Resolve project with a current bin
+- Workflow Integrations are Studio-only; the Scripts-menu fallback still uses
+  the same bundled MLV App helper but writes raw CinemaDNG
+
+## Current limits / release notes
+
+- The panel's normal path is MLV App **Profile Preset → ProRes 4444**. Raw
+  CinemaDNG export remains available through the Scripts-menu fallback and the
+  headless CLI, not as a wizard preset choice.
+- Conversion is sequential and there is no Cancel button yet. Progress updates
+  while the panel is in the background.
+- Outputs are re-exported; resume/append is not wired into the wizard.
+- The bundled helper is self-contained, Developer ID signed (THUY QUANG PHAM,
+  team 4Q6GC57QG4) with hardened runtime/timestamp, notarized by Apple, and
+  stapled. Gatekeeper reports `accepted` / `Notarized Developer ID`. Submission
+  `eeafe721-d671-4978-b61c-5cc141a962a9` was accepted via the existing
+  `darts-notary` profile.
+- MLV App is GPL-3.0. See `workflow-plugin/com.muen.mlvbridge/LICENSE-MLV-App.txt`
+  and `THIRD_PARTY_NOTICES.md`; the `resolve-bridge` source fork must be
+  published with any external distribution.
+- Card auto-detection uses `/Volumes` on macOS. If a card is mounted after the
+  panel opens, reopen the panel or use **Change folder… / Choose files instead…**.
+- `Go to Edit page` requires Resolve to be running with a project loaded.
+
+## Scripts-menu fallback and headless CLI
+
+`MLV Bridge.py` adds **MLV Bridge** under **Workspace → Scripts** and still
+exports raw numbered CinemaDNG sequences. It uses the same bundled helper when
+installed by `install.command`.
+
+Headless MLV App helper commands used by the panel:
+
+```sh
+MLV\ App --thumbnail --input clip.MLV --output thumb.jpg --width 480 --profile 3
+MLV\ App --batch --input clip.MLV --output /path/out --export-video --preset 3
+MLV\ App --batch --input clip.MLV --output /path/out [--receipt file.marxml]
+```
+
+- `--thumbnail` prints `[THUMB] FILE width=… height=… frames=… ratio=…`.
+- `--export-video --preset N` runs MLV App's processed frame pipeline and
+  encodes ProRes 4444 through the bundled FFmpeg. Profile Preset index 3 is
+  Alexa Log-C; 0–12 follow MLV App's list.
+- Batch mode without `--export-video` writes raw CinemaDNG.
+- `--preset` only affects processed video export. A raw DNG cannot carry a
+  Profile Preset; that limitation is why the wizard uses the processed path.
+
+## Verification
+
+Live Resolve run on 2026-12-19:
+
+- The new wizard opened inside Resolve with the bundled helper.
+- Card folder `EOS_DIGITAL/DCIM/100CANON` produced real M19 thumbnails.
+- Both `M19-1257.MLV` (352 frames) and `M19-1258.MLV` (317 frames) converted
+  with Alexa Log-C to 4128×2322 ProRes 4444, 12-bit 4:4:4, 23.973 fps.
+- Both movies imported into the current bin. Media Pool reported resolution
+  4128×2322 at 23.976 fps.
+- Background progress was verified while Resolve was in front; **Go to Edit
+  page** switched Resolve's page to `edit`.
+
+![Wizard Step 3 inside Resolve](design/resolve-wizard-step3.webp)
+
+![Wizard completion inside Resolve](design/resolve-wizard-success.webp)
+
+The original browser design mock remains at
+`design/wizard-prototype.html`. The working renderer can be previewed without
+Resolve at `design/live-preview/index.html`.
+
+## Source and design docs
+
+- MLV App source fork: https://github.com/muen-dev/MLV-App/tree/resolve-bridge
+- Product requirements: [docs/PRD.md](docs/PRD.md)
+- Build epic and verification log: [docs/build-epic.md](docs/build-epic.md)

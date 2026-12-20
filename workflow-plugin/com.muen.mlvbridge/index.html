@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MLV Bridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="stage">
+    <section class="wizard-shell" aria-label="MLV Bridge setup wizard prototype">
+      <aside class="rail">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">M</div>
+          <div>
+            <div class="brand-name">MLV Bridge</div>
+            <div class="brand-sub">for DaVinci Resolve</div>
+          </div>
+        </div>
+
+        <div class="rail-label">SETUP</div>
+        <nav class="steps" role="tablist" aria-label="Setup steps" aria-orientation="vertical">
+          <button class="step-tab is-active" id="tab1" role="tab" aria-controls="page1" aria-selected="true" data-step="1" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">1</span></span>
+            <span class="step-copy">
+              <span class="step-title">Clips</span>
+              <span class="step-caption" id="railClipsCaption">2 of 4 selected</span>
+            </span>
+          </button>
+          <button class="step-tab" id="tab2" role="tab" aria-controls="page2" aria-selected="false" data-step="2" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">2</span></span>
+            <span class="step-copy">
+              <span class="step-title">MLV App preset</span>
+              <span class="step-caption" id="railPresetCaption">Alexa Log-C</span>
+            </span>
+          </button>
+          <button class="step-tab" id="tab3" role="tab" aria-controls="page3" aria-selected="false" data-step="3" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">3</span></span>
+            <span class="step-copy">
+              <span class="step-title">Save &amp; Import</span>
+              <span class="step-caption" id="railSaveCaption">Ready to convert</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="rail-foot">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+              <span class="status-title" id="railStatusTitle">MLV App ready</span>
+              <span class="status-sub" id="railStatusSub">Connected on this Mac</span>
+            </div>
+          </div>
+          <div class="rail-meta"><span>Build</span><span>v0.3</span></div>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="content-scroll" id="contentScroll">
+          <!-- Step 1 -->
+          <section class="page is-active" id="page1" role="tabpanel" aria-labelledby="tab1" data-page="1">
+            <header>
+              <span class="eyebrow">STEP 1 OF 3</span>
+              <h1>Select clips</h1>
+              <p class="lede">Choose a folder on your card. We’ll make thumbnails so you can pick the takes you want.</p>
+            </header>
+
+            <div class="source-card" style="margin-top:19px">
+              <div class="folder-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h6l1.8 2H20.5v8.8c0 .67-.54 1.2-1.2 1.2H4.7c-.66 0-1.2-.53-1.2-1.2z"/><path d="M3.5 9.5h17"/></svg>
+              </div>
+              <div class="source-text">
+                <span class="field-label" id="sourceLabel">Card folder</span>
+                <div class="path-text" id="folderPath">No folder chosen yet</div>
+                <div class="source-meta" id="sourceMeta">Choose a card folder to generate MLV thumbnails</div>
+              </div>
+              <div class="source-actions">
+                <button class="link-button" id="changeFolder" type="button">Choose folder…</button>
+                <button class="link-button" id="chooseFiles" type="button">Choose files instead…</button>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <div class="section-title">Clips in this folder <span class="count" id="clipSelectionSummary">2 of 4 selected</span></div>
+              <div class="section-actions">
+                <button class="link-button" id="selectAll" type="button">Select all</button>
+                <span aria-hidden="true">·</span>
+                <button class="link-button" id="selectNone" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="clip-grid" id="clipGrid"></div>
+            <div class="empty-selection" id="emptySelection" hidden>No clips selected. Pick at least one clip to continue.</div>
+            <div class="readout-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="m8 15 2.5-3 2 2 3-4 2.5 3"/></svg>
+              <span id="readoutNote"><strong>Auto aspect</strong> · Readout is detected per clip from MLV metadata; lens adapter can be added on step 3.</span>
+            </div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="page" id="page2" role="tabpanel" aria-labelledby="tab2" data-page="2" hidden>
+            <header>
+              <span class="eyebrow">STEP 2 OF 3</span>
+              <h1>MLV App preset</h1>
+              <p class="lede">Choose the same Profile Preset you’d pick inside MLV App. Everything else in MLV App stays at its default.</p>
+            </header>
+
+            <div class="preset-layout">
+              <div class="preset-panel">
+                <div class="preset-panel-head">
+                  <span class="preset-panel-title">Profile Preset</span>
+                  <span class="preset-panel-sub">MLV App · Profiles</span>
+                </div>
+                <div class="preset-list" id="presetList" role="listbox" aria-label="MLV App Profile Preset"></div>
+              </div>
+
+              <div class="preset-side">
+                <div class="target-card" aria-live="polite">
+                  <span class="overline">SELECTED TARGET</span>
+                  <h2 class="target-title" id="targetTitle">Alexa Log-C</h2>
+                  <p class="target-space" id="targetSpace">ARRI Wide Gamut 3 / LogC3</p>
+                  <p class="target-copy" id="targetCopy">Matches an ARRI Color Space timeline in Resolve. Use it when the MLV clips need to sit beside ARRI log footage.</p>
+                  <p class="target-note">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.2M12 7.5v.2"/></svg>
+                    <span>This is a color-space transform for matching footage, not a creative look.</span>
+                  </p>
+                </div>
+
+                <div class="advanced-box">
+                  <button class="advanced-toggle" id="advancedToggle" type="button" aria-expanded="false" aria-controls="advancedPanel">
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                    <span class="advanced-title">Advanced</span>
+                    <span class="advanced-hint" id="advancedHint">RAW Correction, recipe, converter</span>
+                    <span class="changed-badge" id="advancedBadge" hidden>Changed</span>
+                  </button>
+                  <div class="advanced-panel" id="advancedPanel" hidden>
+                    <div class="adv-head">
+                      <span class="adv-title">RAW Correction</span>
+                      <span class="default-tag">MLV App defaults below</span>
+                    </div>
+
+                    <label class="check-row">
+                      <input type="checkbox" id="rawCorrectionEnabled" checked>
+                      <span>Enable RAW Correction</span>
+                    </label>
+
+                    <div class="adv-field">
+                      <span class="adv-label">Chroma Smooth</span>
+                      <div class="segmented" id="chromaGroup" role="group" aria-label="Chroma Smooth">
+                        <button type="button" data-chroma="off" class="is-active">Off</button>
+                        <button type="button" data-chroma="2x2">2×2</button>
+                        <button type="button" data-chroma="3x3">3×3</button>
+                        <button type="button" data-chroma="5x5">5×5</button>
+                      </div>
+                    </div>
+
+                    <div class="switch-row">
+                      <div>
+                        <span class="adv-label">Dual ISO</span>
+                        <div class="switch-sub">For Dual ISO captures · default Off</div>
+                      </div>
+                      <button class="switch" id="dualIsoSwitch" type="button" role="switch" aria-checked="false" aria-label="Dual ISO"></button>
+                    </div>
+
+                    <button class="more-link" id="moreRawToggle" type="button" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                      More RAW Correction tools
+                    </button>
+                    <div class="more-panel" id="moreRawPanel" hidden>
+                      <div class="more-row"><span>Fix Focus Dots</span><select id="focusDotsSelect" aria-label="Fix Focus Dots"><option>Off</option><option>On</option><option>CropRec</option></select></div>
+                      <div class="more-row"><span>Fix Bad Pixels</span><select id="badPixelsSelect" aria-label="Fix Bad Pixels"><option>Off</option><option>On</option><option>Force</option><option>Map</option></select></div>
+                      <div class="more-row"><span>Dark-Frame Subtraction</span><select id="darkFrameSelect" aria-label="Dark-Frame Subtraction"><option>Off</option><option>Ext</option><option>Int</option></select></div>
+                    </div>
+
+                    <div class="adv-rule"></div>
+                    <div class="recipe-row">
+                      <div>
+                        <span class="adv-label" style="margin-bottom:2px">MLV App recipe</span>
+                        <span class="recipe-name" id="recipeName">None — MLV App defaults</span>
+                      </div>
+                      <button class="link-button" id="recipeToggle" type="button">Choose .marxml…</button>
+                    </div>
+                    <div class="converter-line"><span id="converterLine">Converter: MLV App · connected</span> <button class="link-button" id="chooseConverter" type="button">Locate…</button></div>
+                    <div class="adv-actions">
+                      <button class="link-button" id="resetAdvanced" type="button">Reset Advanced</button>
+                      <span class="default-tag" id="advancedSummarySmall">No changes</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="default-note">No advanced changes? MLV App runs with only this Profile Preset and its defaults for everything else.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="page" id="page3" role="tabpanel" aria-labelledby="tab3" data-page="3" hidden>
+            <header>
+              <span class="eyebrow">STEP 3 OF 3</span>
+              <h1>Save &amp; import</h1>
+              <p class="lede">Choose where the files go. MLV App does the conversion; the bridge brings the finished clips into your current Media Pool bin.</p>
+            </header>
+
+            <div class="save-card">
+              <span class="field-label">Save folder</span>
+              <div class="save-field">
+                <div class="path-text" id="outputPath"></div>
+                <button class="link-button" id="changeSaveFolder" type="button">Change folder…</button>
+              </div>
+              <p class="save-hint" id="saveHint">Processed files stay here — Resolve imports them.</p>
+            </div>
+
+            <div class="aspect-card">
+              <div class="aspect-head">
+                <div class="aspect-title">
+                  <span>Aspect correction</span>
+                  <span class="auto-pill">Auto</span>
+                </div>
+                <span class="aspect-help" id="aspectHelp">Detected from MLV readout</span>
+              </div>
+              <div class="aspect-flow" id="aspectFlow">
+                <div class="aspect-step">
+                  <small>Readout</small>
+                  <strong>1×3</strong>
+                </div>
+                <span class="aspect-arrow" aria-hidden="true">→</span>
+                <div class="aspect-step">
+                  <small>Stretch</small>
+                  <strong>3× width</strong>
+                </div>
+                <span class="aspect-arrow" aria-hidden="true">→</span>
+                <div class="aspect-step">
+                  <small>In Resolve</small>
+                  <strong>4128 × 2322</strong>
+                </div>
+              </div>
+              <div class="aspect-override">
+                <span>Lens adapter</span>
+                <select id="lensSelect" aria-label="Lens adapter squeeze">
+                  <option value="1">None · 1.00×</option>
+                  <option value="1.3333">1.33× anamorphic</option>
+                  <option value="1.5">1.50× anamorphic</option>
+                  <option value="1.75">1.75× anamorphic</option>
+                  <option value="2">2.00× anamorphic</option>
+                </select>
+                <span class="spacer"></span>
+                <span class="aspect-help">Lens adapters aren’t recorded in MLV metadata.</span>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-row">
+                <span class="summary-key">Clips</span>
+                <span class="summary-value"><strong id="step3ClipCount">2 clips</strong><small id="step3FrameCount">669 frames</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Profile Preset</span>
+                <span class="summary-value"><strong id="step3Preset">Alexa Log-C</strong><small id="step3PresetSpace">ARRI Wide Gamut 3 / LogC3</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Media Pool destination</span>
+                <span class="summary-value"><strong>Current bin</strong><small>Media Pool</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Audio</span>
+                <span class="summary-value" id="audioSummary">Audio included in the .mov when present</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Simulated conversion -->
+          <section class="progress-view" id="progressView" aria-live="polite">
+            <span class="eyebrow">IMPORTING · 3 OF 3</span>
+            <h1>Converting clips</h1>
+            <p class="lede">MLV App is rendering through your Profile Preset. Resolve imports each clip as soon as its file is complete.</p>
+            <div class="progress-card">
+              <div class="progress-title-row">
+                <div class="progress-clip" id="progressClip">M19-1257.MLV</div>
+                <div class="progress-pct" id="progressPct">0%</div>
+              </div>
+              <div class="progress-sub" id="progressSub">Clip 1 of 2 · 0 / 352 frames</div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-list" id="progressList"></div>
+            </div>
+          </section>
+
+          <!-- Simulated completion -->
+          <section class="done-view" id="doneView">
+            <span class="eyebrow">IMPORT COMPLETE</span>
+            <h1>Clips are in the bin</h1>
+            <p class="lede">The processed clips are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
+            <div class="done-card">
+              <div class="done-head">
+                <div class="done-mark" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </div>
+                <div>
+                  <strong id="doneTitle">2 clips imported</strong>
+                  <span>Media Pool → current bin</span>
+                </div>
+              </div>
+              <ul class="done-list" id="doneList"></ul>
+              <div class="done-actions">
+                <button class="btn primary" id="goEditPage" type="button">Go to Edit page <span aria-hidden="true">→</span></button>
+                <button class="btn ghost" id="convertMore" type="button">Convert more</button>
+              </div>
+            </div>
+            <p class="done-next">In Resolve, the imported clips now behave like any other media. Drop them on a timeline and start editing.</p>
+          </section>
+        </div>
+
+        <footer class="footer" id="wizardFooter">
+          <div class="footer-note" id="footerNote">Your card is read-only. Files are written only to the save folder.</div>
+          <div class="footer-actions">
+            <button class="btn ghost" id="backButton" type="button">Back</button>
+            <button class="btn primary" id="nextButton" type="button">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </footer>
+      </section>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

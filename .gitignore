@@ -1,0 +1,16 @@
+# Built helper bundle (source lives in the mlv-app resolve-bridge fork)
+workflow-plugin/com.muen.mlvbridge/engine/
+
+# Local install backups and pre-wizard source archive
+workflow-plugin/installed-backup-pre-wizard/
+workflow-plugin/installed-user-backup-pre-wizard/
+workflow-plugin/legacy-pre-wizard/
+
+# Local machine config
+mlv_bridge_config.json
+
+# OS / local noise
+.DS_Store
+__pycache__/
+*.pyc
+*.log

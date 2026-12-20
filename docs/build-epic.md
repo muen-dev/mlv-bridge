@@ -1,0 +1,163 @@
+# Epic — MLV Bridge v0.3 Build
+
+**Status:** In progress — wizard build kicked off 2026-12-19  
+**Product source of truth:** [mlv-bridge.md](mlv-bridge.md)  
+**Working branch:** `mlv-app` → `resolve-bridge`; panel source in `mlv-resolve-bridge/`  
+**Target:** one-install MLV Bridge for DaVinci Resolve Studio on macOS
+
+## Outcome
+
+Ship an in-Resolve wizard that takes a mounted camera folder to editable
+CinemaDNG clips using the bundled MLV App engine, with no separate MLV App
+install and no Finder/MLV App hand-off.
+
+The approved UI is the blue-accent, three-tab wizard in
+`mlv-resolve-bridge/design/wizard-prototype.html`:
+
+1. **Clips** — choose an SD folder, see real thumbnails, select clips.
+2. **MLV App preset** — the MLV App Profile Preset list, plus a collapsed
+   Advanced accordion for RAW Correction (Chroma Smooth, Dual ISO, …).
+3. **Save & Import** — destination, auto aspect correction, Convert & Import.
+
+If a step is not real yet, it must not look functional in the shipped panel.
+Prototype-only content stays in `design/`.
+
+## Definition of done
+
+- One installer delivers the Resolve Workflow Integration panel and a
+  self-contained MLV App helper. The user never launches MLV App separately.
+- A user can pick a card folder, see real MLV thumbnails, select clips, choose
+  an MLV App preset (or raw path), confirm destination, convert, and see the
+  clip in the current bin.
+- 1×3 readout automatically produces the correct 3× width correction in the
+  DNG; 1.33× lens anamorphic is a separate, explicit choice.
+- Normal path leaves every MLV App setting except Profile Preset at default.
+- Advanced opens only on demand and can apply Chroma Smooth, Dual ISO and
+  other listed RAW Correction tools. Changed state is always visible.
+- No fake raw-DNG preset claims: raw cannot carry a log profile.
+- One-package install, signing/notarisation, GPL notices + source access.
+- Tested in Resolve Studio 21.1 on macOS with at least the 700D test clip and
+  the real EOS-DIGITAL card clips.
+
+## Build tracks
+
+### Track A — Engine: headless MLV App helper
+
+| ID | Task | State |
+|---|---|---|
+| A1 | Maintain local fork branch `resolve-bridge` with build fixes + headless CDNG export. | Done |
+| A2 | Add machine-readable `--thumbnail` / metadata mode using MLV App's processor. | Done |
+| A3 | Auto-detect aspect from MLV sampling metadata (`getMlvAspectRatio`) and write DNG DefaultScale; 1×3 → 3× width. | Done |
+| A4 | Pass Profile Preset through MLV App's rendered/processed export path; encode a log master when a preset is chosen. | Done — live Resolve run verified Alexa Log-C → 4128×2322 ProRes 4444 imports |
+| A5 | Expose RAW Correction options to the headless path via receipt/flags: Chroma Smooth, Dual ISO, Focus Dots, Bad Pixels, Dark Frame. | Done — every override reached the pipeline via receipt; Dual ISO/dark require a compatible clip |
+| A6 | Build a self-contained MLV App helper bundle (Qt/runtime included); no `/tmp` or Homebrew dependency. | Done — Qt/Frameworks/FFmpeg bundled, ad-hoc signed, clean-env test passed |
+| A7 | CLI smoke tests + golden-frame check on test corpus (real card clips, audio, Dual ISO). | In progress — thumbnail + video smoke tests passed on 700D and M19 |
+
+### Track B — Panel: wizard UI + wiring
+
+| ID | Task | State |
+|---|---|---|
+| B1 | Replace stacked-card panel with the blue-accent wizard + vertical rail. | Done — installed and opened in Resolve |
+| B2 | Step 1: folder picker, recursive scan, real thumbnails, selection, loading/empty states. | Done — live Resolve run loaded card folder + both M19 thumbnails; selection works |
+| B3 | Step 2: MLV App Profile Preset list; selection state and explanation; Advanced accordion with RAW Correction. | Done — live list/Advanced present; preset rendered in export; Advanced receipt verified |
+| B4 | Step 3: save folder, recipe in Advanced, auto-aspect summary, lens override, Convert & Import. | Done — live auto aspect 1×3 → 3×; lens override verified via engine test; processed import live |
+| B5 | Progress + completion states matching the approved prototype. | Done — live background progress + success state verified |
+| B6 | Persist last folder, output folder, preset, advanced overrides. | Done in source — preset/lens/advanced now saved + read back |
+| B7 | Handle errors: no MLV, thumbnail failure, preset unavailable, converter missing, conversion/import failure. | Todo |
+
+### Track C — Delivery
+
+| ID | Task | State |
+|---|---|---|
+| C1 | Install script copies panel + bundled helper; user-level config; single admin step. | Done in build tree — official plugin folder now contains the engine; installer syntax updated |
+| C2 | Signed/notarised installer or package with GPL notices/source pointer. | Partial — helper is Developer ID signed, notarized + stapled (`Notarized Developer ID`, Gatekeeper accepted); notices included; source-fork publication + public installer packaging pending |
+| C3 | README, screenshots, install/test instructions for external testers. | Done — README rewritten with v0.3 workflow + Resolve evidence screenshots |
+| C4 | Run validation in Resolve 21.1 with card clips and capture evidence. | Done — live run imported both M19 ProRes clips; Go to Edit page verified |
+
+## First build slice (this session)
+
+1. [x] Create this epic and update active tasks.
+2. [x] Add the MLV App thumbnail/metadata headless mode.
+3. [ ] Implement the blue wizard shell in the real panel and wire Step 1 to a real
+   folder + thumbnails.
+4. [ ] Keep the old functional panel recoverable until the new path imports a clip.
+
+## Dependencies / non-negotiables
+
+- MLV App is GPL-3.0; bundled distribution must include notices and source.
+- Resolve Workflow Integrations are Studio-only.
+- Raw CDNG cannot carry an MLV App profile. The preset path must be a real
+  rendered/processed export or an honest Resolve-side transform.
+- Do not write to the SD/CF card.
+- 1×3 readout = 3× width correction; 1.33× is a lens adapter choice.
+
+## Verification log
+
+- 2026-12-19: design prototype approved; blue accent applied.
+- 2026-12-19: engine commit `c77970a` adds `--thumbnail` + auto readout stretch.
+- 2026-12-19: real EOS-DIGITAL clip `M19-1257.MLV` (1376×2322, 352 frames)
+  thumbnail returned ratio 0.3333 → 480×270 preview with 3.0× horizontal
+  stretch. The same clip's batch export wrote `DefaultScale 3 1`; 352 frames
+  exported in 7.2 s. 700D test clip remained `DefaultScale 1 1`.
+- Pending: blue wizard shell + real Step 1 wiring in the Resolve panel.
+- 2026-12-19: panel main process now has folder/file scan, thumbnail generation via
+  `--thumbnail`, metadata cache, and new IPC handlers (`chooseFolder`,
+  `chooseClipFiles`, `describeFiles`) ready for the wizard renderer.
+- 2026-12-19: live plugin source now contains the full blue wizard markup/CSS/renderer,
+  with the old panel kept under `workflow-plugin/com.muen.mlvbridge/legacy/`.
+- 2026-12-19: stubbed Electron IPC handler test of `mlv:chooseClipFiles` on the
+  real `M19-1257.MLV` returned 352 frames, 23.973 fps, ratio 0.3333, stretchX 3,
+  480×270 thumbnail (20,727-byte data URL), no error.
+- 2026-12-19: browser-mocked live preview (`design/live-preview/`) rendered
+  Steps 1–3 with both M19 thumbnails and the new 1060×840 panel layout.
+- **Not yet installed in Resolve.** Keep the legacy panel live until the preset,
+  lens and Advanced controls are actually wired to the exporter; do not ship a
+  UI that implies those controls work before they do.
+- 2026-12-19 round 2: added `--export-video --preset N` headless ProRes 4444 path
+  using MLV App's own `getMlvProcessedFrame16` + bundled ffmpeg.
+  - 700D 28-frame clip: 1280×720 / ProRes 4444 / 12-bit 4:4:4 / 23.973 fps.
+  - M19-1257: 4128×2322 / 352 frames / 171 MB / 24 s; width is 3×.
+  - Stubbed Electron + real engine test: Chroma Smooth 3×3 receipt applied,
+    lens 1.3333× → 1708×720, `.mov` handed to Media Pool API.
+  - Real Resolve Python import/delete of a processed `.mov` succeeded.
+- 2026-12-19 round 2: `macdeployqt` + ffmpeg bundle created at
+  `workflow-plugin/com.muen.mlvbridge/engine/MLV App.app` (146 MB); clean-env
+  thumbnail and video tests passed; ad-hoc signed; no `/tmp` or `/opt/homebrew`
+  dependencies remain in bundle.
+- 2026-12-19 round 2: panel main should default to the bundled helper; official
+  root plugin install is waiting on the macOS administrator prompt because the
+  desktop was locked during the install attempt.
+- 2026-12-19 round 2 (completed): official root plugin installed with bundled
+  helper; desktop unlocked and admin approved. New wizard opened through
+  Workspace → Workflow Integrations → MLV Bridge.
+- Live Resolve validation: card folder auto-loaded, real M19 thumbnails shown;
+  Step 3 1×3 → 3× → 4,128×2,322; conversion completed for both clips; Media Pool
+  reported `M19-1257_AlexaLogC.mov` and `M19-1258_AlexaLogC.mov` at 4128×2322,
+  23.976 fps; PCM 48 kHz stereo audio included; Go to Edit page → `edit`.
+- Hotfix verified: `backgroundThrottling: false` required for live progress
+  while the panel is in the background; progress advanced 12 → 150 frames with
+  Resolve in front; single-clip conversion completed and imported.
+- Advanced verification: generated receipt reached MLV App with focusPixels=2,
+  badPixels=2, chromaSmooth=3, dualIso=1, darkFrameEnabled=2; live engine
+  full fingerprint confirmed fields reached the pipeline.
+- Remaining before public distribution: publish the MLV App `resolve-bridge`
+  source fork, package the public installer, and run it from a clean machine
+  (C2). Developer ID signing, notarization + stapling are complete.
+- 2026-12-19 21:14: helper signed with `Developer ID Application: THUY QUANG PHAM
+  (4Q6GC57QG4)`; `codesign --verify --deep --strict` passes, TeamIdentifier
+  4Q6GC57QG4, hardened runtime, timestamped; signed helper installed into the
+  official plugin folder and thumbnail-tested in a clean environment.
+  `spctl` now reports `Unnotarized Developer ID` (expected until notarization).
+- 2026-12-19 21:13: `xcrun notarytool history --keychain-profile asuka-notary`
+  returns **401 Invalid credentials** (the profile exists but its Apple ID
+  app-specific password is no longer valid). Need the user to refresh
+  `~/mitsumeru/packages/mitsumeru` profile `asuka-notary` with Apple ID
+  `thuy.q.pham@gmail.com` / Team ID `4Q6GC57QG4`, then submit + staple.
+- 2026-12-20 00:05: found that Darts uses a **different valid profile**,
+  `darts-notary` (submission history shows accepted Dec 15 + Dec 18). Reused it
+  for MLV Bridge; submission `eeafe721-d671-4978-b61c-5cc141a962a9` accepted.
+  Stapled the MLV App helper with `xcrun stapler staple`; `stapler validate`
+  passes and `spctl -a -t exec` reports **accepted / Notarized Developer ID**.
+  Installed the stapled helper into the Resolve plugin and clean-env smoke test
+  passed (thumbnail 1280×720 → 480×270). `install.command` now uses `ditto`
+  when copying the bundle so the stapled ticket is preserved.

@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MLV Bridge — Wizard Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0b0d11;
+      --window: #17191f;
+      --rail: #101217;
+      --surface: #1c1f27;
+      --surface-2: #222631;
+      --surface-3: #282d39;
+      --line: #2a2e39;
+      --line-strong: #3a4050;
+      --ink: #f1f2f5;
+      --ink-soft: #cbd0dc;
+      --muted: #9198a9;
+      --dim: #687083;
+      --accent: #6aa9ff;
+      --accent-strong: #4f90f7;
+      --accent-soft: rgba(106, 169, 255, 0.12);
+      --accent-line: rgba(106, 169, 255, 0.34);
+      --accent-ink: #071426;
+      --good: #7bd7aa;
+      --bad: #ff9a9a;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(1100px 650px at 63% -15%, rgba(106, 169, 255, 0.08), transparent 60%),
+        linear-gradient(130deg, #0b0d11 0%, #0e1015 55%, #0b0d11 100%);
+      color: var(--ink);
+      font: 13px/1.45 var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+
+    .stage {
+      display: grid;
+      height: 100vh;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .wizard-shell {
+      display: flex;
+      width: min(1080px, 100%);
+      height: min(842px, calc(100vh - 32px));
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid #2c303b;
+      border-radius: var(--radius-lg);
+      background: var(--window);
+      box-shadow:
+        0 36px 100px rgba(0, 0, 0, 0.55),
+        0 2px 0 rgba(255, 255, 255, 0.025) inset;
+    }
+
+    /* ---------------------------------------------------------------------
+       Left rail
+    --------------------------------------------------------------------- */
+
+    .rail {
+      display: flex;
+      width: 226px;
+      flex: 0 0 226px;
+      flex-direction: column;
+      padding: 25px 14px 17px;
+      border-right: 1px solid #242832;
+      background: var(--rail);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px;
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(106, 169, 255, 0.55);
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 21px;
+      font-weight: 790;
+      letter-spacing: -0.08em;
+    }
+
+    .brand-mark::after {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(7, 20, 38, 0.65);
+      content: "";
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 670;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sub {
+      margin-top: 1px;
+      color: var(--dim);
+      font-size: 10.5px;
+    }
+
+    .rail-label {
+      margin: 39px 11px 10px;
+      color: #5e6679;
+      font-size: 9.5px;
+      font-weight: 720;
+      letter-spacing: 0.17em;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .step-tab {
+      position: relative;
+      display: flex;
+      width: 100%;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 10px 11px 11px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .step-tab:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .step-tab.is-active {
+      border-color: rgba(106, 169, 255, 0.24);
+      background: var(--accent-soft);
+    }
+
+    .step-tab.is-active::before {
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 0;
+      width: 2px;
+      border-radius: 0 2px 2px 0;
+      background: var(--accent);
+      content: "";
+    }
+
+    .step-tab:disabled {
+      cursor: default;
+      opacity: 0.38;
+    }
+
+    .step-num {
+      position: relative;
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      place-items: center;
+      margin-top: 1px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .step-tab.is-active .step-num {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-tab.is-complete .step-num {
+      border-color: #41594e;
+      background: rgba(123, 215, 170, 0.08);
+      color: var(--good);
+    }
+
+    .step-tab.is-complete.is-active .step-num {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-tab.is-complete:not(.is-active) .step-num .num-text { opacity: 0; }
+    .step-tab.is-complete .step-num::after {
+      position: absolute;
+      width: 10px;
+      height: 6px;
+      border-bottom: 1.7px solid currentColor;
+      border-left: 1.7px solid currentColor;
+      content: "";
+      transform: translateY(-1px) rotate(-45deg);
+      opacity: 0.94;
+    }
+    .step-tab.is-complete.is-active .step-num::after { opacity: 0; }
+
+    .step-copy { min-width: 0; }
+    .step-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 620;
+      letter-spacing: -0.005em;
+    }
+    .step-tab.is-active .step-title { color: var(--ink); }
+    .step-tab:not(.is-active) .step-title { color: var(--ink-soft); }
+    .step-caption {
+      display: block;
+      margin-top: 2px;
+      overflow: hidden;
+      color: var(--dim);
+      font-size: 10.5px;
+      line-height: 1.3;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .step-tab.is-active .step-caption { color: #91b7f2; }
+
+    .rail-foot {
+      margin-top: auto;
+      padding: 14px 10px 0;
+      border-top: 1px solid #20232b;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 0 3px rgba(123, 215, 170, 0.08);
+    }
+    .status-title {
+      display: block;
+      color: #b6bdcb;
+      font-size: 10.5px;
+      font-weight: 590;
+    }
+    .status-sub {
+      display: block;
+      margin-top: 1px;
+      color: #5e677a;
+      font-size: 9.5px;
+    }
+    .rail-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      color: #4e5668;
+      font-size: 9px;
+      font-weight: 620;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ---------------------------------------------------------------------
+       Main content
+    --------------------------------------------------------------------- */
+
+    .content {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent 130px),
+        var(--window);
+    }
+
+    .content-scroll {
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-color: #373c49 transparent;
+      scrollbar-width: thin;
+    }
+
+    .page {
+      display: none;
+      padding: 26px 35px 18px;
+    }
+    .page.is-active { display: block; }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-size: 9.5px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+    }
+    h1 {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 660;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+    .lede {
+      max-width: 740px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 20px 0 9px;
+    }
+    .section-title {
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 620;
+    }
+    .section-title .count {
+      margin-left: 7px;
+      color: var(--dim);
+      font-weight: 470;
+    }
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #50586c;
+      font-size: 11px;
+    }
+
+    .link-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: inherit;
+      text-decoration: underline;
+      text-decoration-color: #4c5365;
+      text-underline-offset: 3px;
+    }
+    .link-button:hover { color: var(--ink); }
+
+    .source-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 31, 39, 0.84);
+    }
+    .folder-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border: 1px solid #2f4569;
+      border-radius: 8px;
+      background: rgba(106, 169, 255, 0.09);
+      color: var(--accent);
+    }
+    .source-text { min-width: 0; flex: 1; }
+    .field-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--dim);
+      font-size: 9px;
+      font-weight: 730;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .path-text {
+      overflow: hidden;
+      color: #d5dae5;
+      font: 11.5px/1.45 var(--mono);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .source-meta {
+      margin-top: 2px;
+      color: var(--dim);
+      font-size: 10px;
+    }
+    .source-card .link-button { flex: 0 0 auto; font-size: 11px; }
+
+    .clip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .clip-tile {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 130ms ease, background 130ms ease, transform 130ms ease;
+    }
+    .clip-tile:hover { border-color: #444b5c; transform: translateY(-1px); }
+    .clip-tile.is-selected {
+      border-color: var(--accent-line);
+      background: #182131;
+    }
+    .clip-check {
+      position: absolute;
+      z-index: 2;
+      top: 8px;
+      left: 8px;
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 6px;
+      background: rgba(10, 12, 16, 0.62);
+      color: transparent;
+      backdrop-filter: blur(6px);
+    }
+    .clip-tile.is-selected .clip-check {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .clip-ratio {
+      position: absolute;
+      z-index: 2;
+      top: 8px;
+      right: 8px;
+      padding: 3px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      background: rgba(10, 12, 16, 0.68);
+      color: #e6eefb;
+      font: 8.5px/1.25 var(--mono);
+      letter-spacing: 0.01em;
+      backdrop-filter: blur(6px);
+    }
+    .clip-thumb {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      filter: saturate(0.9);
+      opacity: 0.78;
+      transition: opacity 130ms ease, filter 130ms ease;
+    }
+    .clip-tile.is-selected .clip-thumb { filter: saturate(1); opacity: 1; }
+    .clip-info {
+      padding: 9px 10px 10px;
+    }
+    .clip-name {
+      overflow: hidden;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .clip-tile.is-selected .clip-name { color: var(--ink); }
+    .clip-meta {
+      margin-top: 2px;
+      color: var(--dim);
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+
+    .empty-selection {
+      margin: 14px 0 0;
+      padding: 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .readout-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 2px 0;
+      color: #727b8d;
+      font-size: 10.5px;
+    }
+    .readout-note svg { width: 13px; height: 13px; flex: 0 0 13px; color: #7fa7eb; }
+    .readout-note strong { color: #9dbcf1; font-weight: 590; }
+
+    /* Step 2 */
+
+    .preset-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.98fr) minmax(280px, 0.84fr);
+      align-items: start;
+      gap: 19px;
+      margin-top: 15px;
+    }
+
+    .preset-panel,
+    .target-card,
+    .advanced-box,
+    .save-card,
+    .aspect-card,
+    .summary-card,
+    .progress-card,
+    .done-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 31, 39, 0.88);
+    }
+
+    .preset-panel { padding: 14px 11px 11px; }
+    .preset-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4px 9px;
+    }
+    .preset-panel-title {
+      font-size: 12px;
+      font-weight: 620;
+    }
+    .preset-panel-sub {
+      color: var(--dim);
+      font-size: 10px;
+    }
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .preset-row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+      padding: 4px 8px 4px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #b8bfcd;
+      cursor: pointer;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .preset-row:hover { background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+    .preset-row.is-selected {
+      border-color: rgba(106, 169, 255, 0.28);
+      background: linear-gradient(90deg, rgba(106, 169, 255, 0.16), rgba(106, 169, 255, 0.055));
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .preset-row.is-placeholder { color: #626b7e; font-style: italic; }
+    .preset-row .row-check {
+      width: 13px;
+      height: 13px;
+      flex: 0 0 13px;
+      color: var(--accent);
+      opacity: 0;
+    }
+    .preset-row.is-selected .row-check { opacity: 1; }
+
+    .target-card {
+      padding: 15px 16px 16px;
+      border-color: #2e405f;
+      background:
+        linear-gradient(152deg, rgba(106, 169, 255, 0.08), transparent 58%),
+        #191d27;
+    }
+    .target-card .overline {
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 730;
+      letter-spacing: 0.13em;
+    }
+    .target-title {
+      margin: 8px 0 0;
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+    .target-space {
+      margin: 4px 0 0;
+      color: #a8c4f4;
+      font-size: 11.5px;
+      font-weight: 560;
+    }
+    .target-copy {
+      margin: 12px 0 0;
+      color: #a5afc0;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    .target-note {
+      display: flex;
+      gap: 7px;
+      margin: 13px 0 0;
+      padding-top: 11px;
+      border-top: 1px solid #2b3546;
+      color: #8591a8;
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+    .target-note svg { flex: 0 0 13px; margin-top: 1px; color: #87a6da; }
+
+    .advanced-box { overflow: hidden; margin-top: 11px; }
+    .advanced-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-align: left;
+    }
+    .advanced-toggle:hover { background: rgba(255, 255, 255, 0.025); }
+    .chev {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      color: var(--dim);
+      transition: transform 130ms ease;
+    }
+    .advanced-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+    .advanced-title { font-size: 11.5px; font-weight: 610; }
+    .advanced-hint {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--dim);
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .changed-badge {
+      flex: 0 0 auto;
+      padding: 2px 5px;
+      border: 1px solid var(--accent-line);
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .advanced-panel {
+      padding: 0 12px 12px;
+      border-top: 1px solid #282c36;
+    }
+    .adv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 8px;
+    }
+    .adv-title {
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 720;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .default-tag {
+      color: var(--dim);
+      font-size: 9.5px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .check-row input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+    }
+    .adv-field { margin-top: 12px; }
+    .adv-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #b4bbc9;
+      font-size: 11px;
+      font-weight: 560;
+    }
+    .segmented {
+      display: flex;
+      gap: 0;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+    }
+    .segmented button {
+      flex: 1;
+      padding: 5px 3px;
+      border: 0;
+      border-right: 1px solid var(--line-strong);
+      background: #1b1e25;
+      color: #81899b;
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .segmented button:last-child { border-right: 0; }
+    .segmented button:hover { color: var(--ink); }
+    .segmented button.is-active {
+      background: #243a59;
+      color: var(--accent);
+      font-weight: 650;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .switch-row .adv-label { margin: 0; }
+    .switch-sub { margin-top: 2px; color: var(--dim); font-size: 10px; }
+    .switch {
+      position: relative;
+      width: 30px;
+      height: 17px;
+      flex: 0 0 30px;
+      padding: 0;
+      border: 1px solid #444b5a;
+      border-radius: 99px;
+      background: #242833;
+      cursor: pointer;
+      transition: background 130ms ease, border-color 130ms ease;
+    }
+    .switch::after {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #8a92a1;
+      content: "";
+      transition: transform 130ms ease, background 130ms ease;
+    }
+    .switch[aria-checked="true"] {
+      border-color: var(--accent);
+      background: #29456e;
+    }
+    .switch[aria-checked="true"]::after {
+      background: var(--accent);
+      transform: translateX(13px);
+    }
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 12px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 10.5px;
+    }
+    .more-link:hover { color: var(--ink); }
+    .more-link svg { width: 10px; height: 10px; transition: transform 130ms ease; }
+    .more-link[aria-expanded="true"] svg { transform: rotate(90deg); }
+    .more-panel { margin-top: 9px; padding-left: 9px; border-left: 1px solid var(--line-strong); }
+    .more-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .more-row select {
+      padding: 3px 5px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: #1b1e25;
+      color: #c3c9d5;
+      font-size: 10px;
+    }
+    .adv-rule { height: 1px; margin: 13px 0 0; background: #282c36; }
+    .recipe-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin-top: 11px;
+    }
+    .recipe-name {
+      max-width: 190px;
+      overflow: hidden;
+      color: var(--dim);
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .adv-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 13px;
+    }
+    .adv-actions .link-button { font-size: 10px; }
+    .converter-line {
+      margin-top: 10px;
+      color: var(--dim);
+      font-size: 9.5px;
+      line-height: 1.45;
+    }
+    .default-note {
+      margin: 12px 2px 0;
+      color: var(--dim);
+      font-size: 10.5px;
+    }
+
+    /* Step 3 */
+
+    .save-card {
+      margin-top: 19px;
+      padding: 13px 14px 14px;
+    }
+    .save-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .save-field .path-text { color: var(--ink); font-size: 12px; }
+    .save-hint { margin: 7px 0 0; color: var(--dim); font-size: 10.5px; }
+
+    .aspect-card {
+      margin-top: 11px;
+      padding: 13px 14px 12px;
+      border-color: #34392f;
+      background: linear-gradient(125deg, rgba(123, 215, 170, 0.04), transparent 58%), #1a1e1c;
+    }
+    .aspect-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .aspect-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 620;
+    }
+    .auto-pill {
+      padding: 2px 6px;
+      border: 1px solid rgba(123, 215, 170, 0.3);
+      border-radius: 5px;
+      background: rgba(123, 215, 170, 0.08);
+      color: var(--good);
+      font-size: 8.5px;
+      font-weight: 730;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .aspect-help { color: var(--dim); font-size: 10px; }
+    .aspect-flow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .aspect-step { flex: 1; }
+    .aspect-step small {
+      display: block;
+      margin-bottom: 3px;
+      color: #6e7d70;
+      font-size: 9px;
+      font-weight: 720;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .aspect-step strong {
+      color: #d6e5d9;
+      font-size: 14px;
+      font-weight: 620;
+      letter-spacing: -0.01em;
+    }
+    .aspect-arrow { color: #617063; font-size: 16px; }
+    .aspect-override {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 10px;
+      border-top: 1px solid #2b3630;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .aspect-override select {
+      padding: 4px 7px;
+      border: 1px solid #39443d;
+      border-radius: 6px;
+      background: #19201c;
+      color: #bcd0c1;
+      font-size: 10px;
+    }
+    .aspect-override .spacer { flex: 1; }
+
+    .summary-card {
+      margin-top: 11px;
+      padding: 4px 14px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0;
+      border-bottom: 1px solid #272b35;
+      font-size: 10.5px;
+    }
+    .summary-row:last-child { border-bottom: 0; }
+    .summary-key { color: var(--dim); }
+    .summary-value {
+      color: var(--ink-soft);
+      text-align: right;
+    }
+    .summary-value strong { color: var(--ink); font-weight: 590; }
+    .summary-value small { margin-left: 5px; color: var(--dim); font-size: 9.5px; }
+
+    /* Footer */
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 35px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(17, 19, 24, 0.6);
+    }
+    .footer-note {
+      color: #5f6779;
+      font-size: 10px;
+    }
+    .footer-actions { display: flex; align-items: center; gap: 9px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 7px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #222631;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 590;
+      transition: background 130ms ease, border-color 130ms ease, opacity 130ms ease, transform 130ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: #4a5264; background: #2a2e3a; color: var(--ink); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { cursor: default; opacity: 0.35; }
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 720;
+      box-shadow: 0 7px 22px rgba(79, 144, 247, 0.16);
+    }
+    .btn.primary:hover:not(:disabled) {
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+      color: var(--accent-ink);
+    }
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+    .btn svg { width: 12px; height: 12px; }
+
+    /* Progress and result views */
+
+    .progress-view,
+    .done-view { padding: 29px 35px 20px; }
+    .progress-view.is-active,
+    .done-view.is-active { display: block; }
+    .progress-view { display: none; }
+    .done-view { display: none; }
+
+    .progress-card {
+      margin-top: 19px;
+      padding: 16px;
+    }
+    .progress-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .progress-clip {
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 610;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .progress-pct {
+      color: var(--accent);
+      font: 11px var(--mono);
+    }
+    .progress-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .progress-track {
+      height: 5px;
+      margin-top: 13px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #2e323d;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+      transition: width 180ms linear;
+    }
+    .progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 15px;
+      padding-top: 12px;
+      border-top: 1px solid #292d37;
+    }
+    .progress-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--dim);
+      font-size: 10.5px;
+    }
+    .progress-item.is-working { color: var(--ink-soft); }
+    .progress-item.is-done { color: var(--good); }
+    .progress-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+    .progress-item.is-working .progress-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .progress-item.is-done .progress-dot { background: var(--good); border-color: var(--good); }
+
+    .done-card {
+      position: relative;
+      margin-top: 19px;
+      padding: 17px 17px 15px;
+      border-color: #32463b;
+      background:
+        linear-gradient(140deg, rgba(123, 215, 170, 0.06), transparent 60%),
+        #1a1f1c;
+    }
+    .done-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .done-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border: 1px solid rgba(123, 215, 170, 0.42);
+      border-radius: 50%;
+      background: rgba(123, 215, 170, 0.1);
+      color: var(--good);
+    }
+    .done-head strong { display: block; font-size: 12.5px; font-weight: 630; }
+    .done-head span { display: block; margin-top: 1px; color: var(--muted); font-size: 10.5px; }
+    .done-list { margin: 13px 0 0; padding: 0; list-style: none; }
+    .done-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 0;
+      border-top: 1px solid #2a352f;
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+    .done-list span { color: var(--dim); font-size: 10px; }
+    .done-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 9px;
+      padding-top: 13px;
+      border-top: 1px solid #2a352f;
+    }
+    .done-next {
+      margin-top: 14px;
+      color: var(--dim);
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      bottom: 24px;
+      left: 50%;
+      padding: 9px 13px;
+      border: 1px solid #3a4152;
+      border-radius: 8px;
+      background: #1e222b;
+      color: var(--ink-soft);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      font-size: 11px;
+      transform: translateX(-50%);
+    }
+
+    @media (max-width: 920px) {
+      .rail { width: 192px; flex-basis: 192px; padding-right: 10px; padding-left: 10px; }
+      .page, .progress-view, .done-view { padding-right: 24px; padding-left: 24px; }
+      .footer { padding-right: 24px; padding-left: 24px; }
+      .clip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preset-layout { grid-template-columns: minmax(260px, 1fr) minmax(240px, 0.85fr); }
+    }
+
+    @media (max-width: 760px) {
+      .stage { padding: 0; }
+      .wizard-shell {
+        width: 100%;
+        min-height: 100vh;
+        height: 100vh;
+        border: 0;
+        border-radius: 0;
+      }
+      .rail { width: 158px; flex-basis: 158px; }
+      .brand-sub, .step-caption, .rail-meta, .status-sub { display: none; }
+      .preset-layout { grid-template-columns: 1fr; }
+      .preset-list { max-height: 220px; overflow-y: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="wizard-shell" aria-label="MLV Bridge setup wizard prototype">
+      <aside class="rail">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">M</div>
+          <div>
+            <div class="brand-name">MLV Bridge</div>
+            <div class="brand-sub">for DaVinci Resolve</div>
+          </div>
+        </div>
+
+        <div class="rail-label">SETUP</div>
+        <nav class="steps" role="tablist" aria-label="Setup steps" aria-orientation="vertical">
+          <button class="step-tab is-active" id="tab1" role="tab" aria-controls="page1" aria-selected="true" data-step="1" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">1</span></span>
+            <span class="step-copy">
+              <span class="step-title">Clips</span>
+              <span class="step-caption" id="railClipsCaption">2 of 4 selected</span>
+            </span>
+          </button>
+          <button class="step-tab" id="tab2" role="tab" aria-controls="page2" aria-selected="false" data-step="2" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">2</span></span>
+            <span class="step-copy">
+              <span class="step-title">MLV App preset</span>
+              <span class="step-caption" id="railPresetCaption">Alexa Log-C</span>
+            </span>
+          </button>
+          <button class="step-tab" id="tab3" role="tab" aria-controls="page3" aria-selected="false" data-step="3" type="button">
+            <span class="step-num" aria-hidden="true"><span class="num-text">3</span></span>
+            <span class="step-copy">
+              <span class="step-title">Save &amp; Import</span>
+              <span class="step-caption" id="railSaveCaption">Ready to convert</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="rail-foot">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+              <span class="status-title" id="railStatusTitle">MLV App ready</span>
+              <span class="status-sub" id="railStatusSub">Connected on this Mac</span>
+            </div>
+          </div>
+          <div class="rail-meta"><span>Prototype</span><span>v0.3</span></div>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="content-scroll" id="contentScroll">
+          <!-- Step 1 -->
+          <section class="page is-active" id="page1" role="tabpanel" aria-labelledby="tab1" data-page="1">
+            <header>
+              <span class="eyebrow">STEP 1 OF 3</span>
+              <h1>Select clips</h1>
+              <p class="lede">Choose a folder on your card. We’ll make thumbnails so you can pick the takes you want.</p>
+            </header>
+
+            <div class="source-card" style="margin-top:19px">
+              <div class="folder-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h6l1.8 2H20.5v8.8c0 .67-.54 1.2-1.2 1.2H4.7c-.66 0-1.2-.53-1.2-1.2z"/><path d="M3.5 9.5h17"/></svg>
+              </div>
+              <div class="source-text">
+                <span class="field-label">Card folder</span>
+                <div class="path-text" title="/Volumes/EOS_DIGITAL/DCIM/100CANON">/Volumes/EOS_DIGITAL/DCIM/100CANON</div>
+                <div class="source-meta">EOS_DIGITAL · 4 MLV clips found</div>
+              </div>
+              <button class="link-button" id="changeFolder" type="button">Change folder…</button>
+            </div>
+
+            <div class="section-head">
+              <div class="section-title">Clips in this folder <span class="count" id="clipSelectionSummary">2 of 4 selected</span></div>
+              <div class="section-actions">
+                <button class="link-button" id="selectAll" type="button">Select all</button>
+                <span aria-hidden="true">·</span>
+                <button class="link-button" id="selectNone" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="clip-grid" id="clipGrid"></div>
+            <div class="empty-selection" id="emptySelection" hidden>No clips selected. Pick at least one clip to continue.</div>
+            <div class="readout-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="m8 15 2.5-3 2 2 3-4 2.5 3"/></svg>
+              <span><strong>Auto aspect</strong> · 1×3 readout → 3× width stretch. Detected per clip from MLV metadata; lens adapter can be added on step 3.</span>
+            </div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="page" id="page2" role="tabpanel" aria-labelledby="tab2" data-page="2" hidden>
+            <header>
+              <span class="eyebrow">STEP 2 OF 3</span>
+              <h1>MLV App preset</h1>
+              <p class="lede">Choose the same Profile Preset you’d pick inside MLV App. Everything else in MLV App stays at its default.</p>
+            </header>
+
+            <div class="preset-layout">
+              <div class="preset-panel">
+                <div class="preset-panel-head">
+                  <span class="preset-panel-title">Profile Preset</span>
+                  <span class="preset-panel-sub">MLV App · Profiles</span>
+                </div>
+                <div class="preset-list" id="presetList" role="listbox" aria-label="MLV App Profile Preset"></div>
+              </div>
+
+              <div class="preset-side">
+                <div class="target-card" aria-live="polite">
+                  <span class="overline">SELECTED TARGET</span>
+                  <h2 class="target-title" id="targetTitle">Alexa Log-C</h2>
+                  <p class="target-space" id="targetSpace">ARRI Wide Gamut 3 / LogC3</p>
+                  <p class="target-copy" id="targetCopy">Matches an ARRI Color Space timeline in Resolve. Use it when the MLV clips need to sit beside ARRI log footage.</p>
+                  <p class="target-note">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.2M12 7.5v.2"/></svg>
+                    <span>This is a color-space transform for matching footage, not a creative look.</span>
+                  </p>
+                </div>
+
+                <div class="advanced-box">
+                  <button class="advanced-toggle" id="advancedToggle" type="button" aria-expanded="false" aria-controls="advancedPanel">
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                    <span class="advanced-title">Advanced</span>
+                    <span class="advanced-hint" id="advancedHint">RAW Correction, recipe, converter</span>
+                    <span class="changed-badge" id="advancedBadge" hidden>Changed</span>
+                  </button>
+                  <div class="advanced-panel" id="advancedPanel" hidden>
+                    <div class="adv-head">
+                      <span class="adv-title">RAW Correction</span>
+                      <span class="default-tag">MLV App defaults below</span>
+                    </div>
+
+                    <label class="check-row">
+                      <input type="checkbox" id="rawCorrectionEnabled" checked>
+                      <span>Enable RAW Correction</span>
+                    </label>
+
+                    <div class="adv-field">
+                      <span class="adv-label">Chroma Smooth</span>
+                      <div class="segmented" id="chromaGroup" role="group" aria-label="Chroma Smooth">
+                        <button type="button" data-chroma="off" class="is-active">Off</button>
+                        <button type="button" data-chroma="2x2">2×2</button>
+                        <button type="button" data-chroma="3x3">3×3</button>
+                        <button type="button" data-chroma="5x5">5×5</button>
+                      </div>
+                    </div>
+
+                    <div class="switch-row">
+                      <div>
+                        <span class="adv-label">Dual ISO</span>
+                        <div class="switch-sub">For Dual ISO captures · default Off</div>
+                      </div>
+                      <button class="switch" id="dualIsoSwitch" type="button" role="switch" aria-checked="false" aria-label="Dual ISO"></button>
+                    </div>
+
+                    <button class="more-link" id="moreRawToggle" type="button" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                      More RAW Correction tools
+                    </button>
+                    <div class="more-panel" id="moreRawPanel" hidden>
+                      <div class="more-row"><span>Fix Focus Dots</span><select id="focusDotsSelect" aria-label="Fix Focus Dots"><option>Off</option><option>On</option><option>CropRec</option></select></div>
+                      <div class="more-row"><span>Fix Bad Pixels</span><select id="badPixelsSelect" aria-label="Fix Bad Pixels"><option>Off</option><option>Auto</option><option>Force</option></select></div>
+                      <div class="more-row"><span>Dark-Frame Subtraction</span><select id="darkFrameSelect" aria-label="Dark-Frame Subtraction"><option>Off</option><option>Ext</option><option>Int</option></select></div>
+                    </div>
+
+                    <div class="adv-rule"></div>
+                    <div class="recipe-row">
+                      <div>
+                        <span class="adv-label" style="margin-bottom:2px">MLV App recipe</span>
+                        <span class="recipe-name" id="recipeName">None — MLV App defaults</span>
+                      </div>
+                      <button class="link-button" id="recipeToggle" type="button">Choose .marxml…</button>
+                    </div>
+                    <div class="converter-line">Converter: MLV App · connected</div>
+                    <div class="adv-actions">
+                      <button class="link-button" id="resetAdvanced" type="button">Reset Advanced</button>
+                      <span class="default-tag" id="advancedSummarySmall">No changes</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="default-note">No advanced changes? MLV App runs with only this Profile Preset and its defaults for everything else.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="page" id="page3" role="tabpanel" aria-labelledby="tab3" data-page="3" hidden>
+            <header>
+              <span class="eyebrow">STEP 3 OF 3</span>
+              <h1>Save &amp; import</h1>
+              <p class="lede">Choose where the files go. MLV App does the conversion; the bridge brings the finished clips into your current Media Pool bin.</p>
+            </header>
+
+            <div class="save-card">
+              <span class="field-label">Save folder</span>
+              <div class="save-field">
+                <div class="path-text" title="/Volumes/External SSD/MLV Bridge">/Volumes/External SSD/MLV Bridge</div>
+                <button class="link-button" id="changeSaveFolder" type="button">Change folder…</button>
+              </div>
+              <p class="save-hint">DNG files stay here — Resolve references them. About 3.8 GB for these two clips.</p>
+            </div>
+
+            <div class="aspect-card">
+              <div class="aspect-head">
+                <div class="aspect-title">
+                  <span>Aspect correction</span>
+                  <span class="auto-pill">Auto</span>
+                </div>
+                <span class="aspect-help" id="aspectHelp">Detected from MLV readout</span>
+              </div>
+              <div class="aspect-flow" id="aspectFlow">
+                <div class="aspect-step">
+                  <small>Readout</small>
+                  <strong>1×3</strong>
+                </div>
+                <span class="aspect-arrow" aria-hidden="true">→</span>
+                <div class="aspect-step">
+                  <small>Stretch</small>
+                  <strong>3× width</strong>
+                </div>
+                <span class="aspect-arrow" aria-hidden="true">→</span>
+                <div class="aspect-step">
+                  <small>In Resolve</small>
+                  <strong>4128 × 2322</strong>
+                </div>
+              </div>
+              <div class="aspect-override">
+                <span>Lens adapter</span>
+                <select id="lensSelect" aria-label="Lens adapter squeeze">
+                  <option value="1">None · 1.00×</option>
+                  <option value="1.33">1.33× anamorphic</option>
+                  <option value="1.5">1.50× anamorphic</option>
+                  <option value="1.75">1.75× anamorphic</option>
+                  <option value="2">2.00× anamorphic</option>
+                </select>
+                <span class="spacer"></span>
+                <span class="aspect-help">Lens adapters aren’t recorded in MLV metadata.</span>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-row">
+                <span class="summary-key">Clips</span>
+                <span class="summary-value"><strong id="step3ClipCount">2 clips</strong><small id="step3FrameCount">669 frames</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Profile Preset</span>
+                <span class="summary-value"><strong id="step3Preset">Alexa Log-C</strong><small id="step3PresetSpace">ARRI Wide Gamut 3 / LogC3</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Media Pool destination</span>
+                <span class="summary-value"><strong>Master</strong><small>current bin</small></span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">Audio</span>
+                <span class="summary-value">Keep .wav beside the DNGs</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Simulated conversion -->
+          <section class="progress-view" id="progressView" aria-live="polite">
+            <span class="eyebrow">IMPORTING · 3 OF 3</span>
+            <h1>Converting clips</h1>
+            <p class="lede">MLV App is writing the CinemaDNG frames. Resolve will import each clip as soon as its sequence is complete.</p>
+            <div class="progress-card">
+              <div class="progress-title-row">
+                <div class="progress-clip" id="progressClip">M19-1257.MLV</div>
+                <div class="progress-pct" id="progressPct">0%</div>
+              </div>
+              <div class="progress-sub" id="progressSub">Clip 1 of 2 · 0 / 352 frames</div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-list" id="progressList"></div>
+            </div>
+          </section>
+
+          <!-- Simulated completion -->
+          <section class="done-view" id="doneView">
+            <span class="eyebrow">IMPORT COMPLETE</span>
+            <h1>Clips are in the bin</h1>
+            <p class="lede">The DNG sequences are imported into the current Media Pool bin. MLV App and Resolve did the hand-off without leaving the edit.</p>
+            <div class="done-card">
+              <div class="done-head">
+                <div class="done-mark" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </div>
+                <div>
+                  <strong id="doneTitle">2 clips imported</strong>
+                  <span>Media Pool → Master</span>
+                </div>
+              </div>
+              <ul class="done-list" id="doneList"></ul>
+              <div class="done-actions">
+                <button class="btn primary" id="goEditPage" type="button">Go to Edit page <span aria-hidden="true">→</span></button>
+                <button class="btn ghost" id="convertMore" type="button">Convert more</button>
+              </div>
+            </div>
+            <p class="done-next">In Resolve, the imported clips now behave like any other media. Drop them on a timeline and start editing.</p>
+          </section>
+        </div>
+
+        <footer class="footer" id="wizardFooter">
+          <div class="footer-note" id="footerNote">Your card is read-only. Files are written only to the save folder.</div>
+          <div class="footer-actions">
+            <button class="btn ghost" id="backButton" type="button">Back</button>
+            <button class="btn primary" id="nextButton" type="button">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </footer>
+      </section>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PRESETS = [
+        { name: "Select Preset…", placeholder: true, space: "", copy: "Choose a Profile Preset to set the color target." },
+        { name: "Standard", space: "MLV App display profile", copy: "MLV App’s standard display look. Not a log or footage-matching target." },
+        { name: "Tonemapped", space: "MLV App display profile", copy: "Soft highlight roll-off for direct viewing. Not a log or footage-matching target." },
+        { name: "Film", space: "MLV App display profile", copy: "A filmic display profile for direct viewing. Not a log or footage-matching target." },
+        { name: "Alexa Log-C", space: "ARRI Wide Gamut 3 / LogC3", copy: "Matches an ARRI Color Space timeline in Resolve. Use it when the MLV clips need to sit beside ARRI log footage." },
+        { name: "Cineon Log", space: "Alexa Wide Gamut / Cineon", copy: "A Cineon-style log target. Pair it with a matching timeline transform in Resolve." },
+        { name: "Sony S-Log3", space: "S-Gamut3.Cine / S-Log3", copy: "Matches a Sony S-Log3 workflow in Resolve when the timeline is set to the same color space." },
+        { name: "Linear", space: "Linear · Rec.709 primaries", copy: "Scene-linear output with no display curve. A specialist starting point." },
+        { name: "sRGB", space: "sRGB", copy: "A display-referred sRGB target. For direct viewing, not log matching." },
+        { name: "Rec. 709", space: "Rec.709", copy: "A display-referred Rec.709 target. For direct viewing, not log matching." },
+        { name: "Davinci WG/Intermediate", space: "DaVinci Wide Gamut / Intermediate", copy: "Matches Resolve’s Color Managed working space. Useful when DaVinci Wide Gamut is the hub for all your cameras." },
+        { name: "Fuji F-Log", space: "Rec.2020 / F-Log", copy: "Matches a Fuji F-Log timeline in Resolve." },
+        { name: "Canon Log", space: "Canon Cinema Gamut / Canon Log", copy: "Matches a Canon Log workflow in Resolve." },
+        { name: "Panasonic V-Log", space: "V-Gamut / V-Log", copy: "Matches a Panasonic V-Log timeline in Resolve." }
+      ];
+
+      const CLIPS = [
+        { id: "1257", name: "M19-1257.MLV", frames: 352, duration: "14.7 s", thumb: "assets/M19-1257-wide.jpg" },
+        { id: "1258", name: "M19-1258.MLV", frames: 317, duration: "13.2 s", thumb: "assets/M19-1258-wide.jpg" },
+        { id: "1259", name: "M19-1259.MLV", frames: 224, duration: "9.4 s", thumb: "assets/M19-1257-000150-wide.jpg" },
+        { id: "1260", name: "M19-1260.MLV", frames: 186, duration: "7.8 s", thumb: "assets/M19-1257-000260-wide.jpg" }
+      ];
+
+      const state = {
+        step: 1,
+        selected: new Set(["1257", "1258"]),
+        preset: "Alexa Log-C",
+        view: "form",
+        advancedOpen: false,
+        moreRawOpen: false,
+        rawCorrection: true,
+        chroma: "off",
+        dualIso: false,
+        focusDots: "Off",
+        badPixels: "Off",
+        darkFrame: "Off",
+        recipe: "",
+        lens: "1",
+        progress: 0
+      };
+
+      const query = new URLSearchParams(window.location.search);
+      const requestedStep = Number(query.get("step"));
+      if (requestedStep >= 1 && requestedStep <= 3) state.step = requestedStep;
+      if (query.get("advanced") === "1") state.advancedOpen = true;
+
+      const $ = (id) => document.getElementById(id);
+      const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+      let toastTimer = null;
+      function toast(text) {
+        const node = $("toast");
+        node.textContent = text;
+        node.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { node.hidden = true; }, 2500);
+      }
+
+      function selectedClips() {
+        return CLIPS.filter((clip) => state.selected.has(clip.id));
+      }
+
+      function computeAspect() {
+        const perClip = (clip) => {
+          const baseWidth = 1376;
+          const baseHeight = 2322;
+          const readoutStretch = 3;
+          const lens = Number(state.lens);
+          const width = Math.round(baseWidth * readoutStretch * lens);
+          return { width, height: baseHeight, readout: "1×3", readoutStretch: 3, lens };
+        };
+        return { ...perClip(null), lens: Number(state.lens) };
+      }
+
+      function sizeLabel() {
+        const frames = selectedClips().reduce((sum, clip) => sum + clip.frames, 0);
+        const gb = (frames * 1376 * 2322 * 14 / 8) / (1024 ** 3);
+        return `≈ ${gb.toFixed(1)} GB`;
+      }
+
+      function presetObject() {
+        return PRESETS.find((item) => item.name === state.preset) || PRESETS[0];
+      }
+
+      function advancedChanged() {
+        return !state.rawCorrection || state.chroma !== "off" || state.dualIso ||
+          state.focusDots !== "Off" || state.badPixels !== "Off" || state.darkFrame !== "Off" ||
+          Boolean(state.recipe);
+      }
+
+      function advancedSummary() {
+        const bits = [];
+        if (!state.rawCorrection) bits.push("RAW Correction off");
+        if (state.chroma !== "off") bits.push(`Chroma Smooth ${state.chroma.replace("x", "×")}`);
+        if (state.dualIso) bits.push("Dual ISO");
+        if (state.focusDots !== "Off") bits.push("Focus Dots");
+        if (state.badPixels !== "Off") bits.push("Bad Pixels");
+        if (state.darkFrame !== "Off") bits.push("Dark Frame");
+        if (state.recipe) bits.push("Recipe");
+        return bits;
+      }
+
+      function renderClipGrid() {
+        const grid = $("clipGrid");
+        grid.innerHTML = CLIPS.map((clip) => {
+          const selected = state.selected.has(clip.id);
+          return `
+            <label class="clip-tile ${selected ? "is-selected" : ""}" data-clip="${clip.id}">
+              <input type="checkbox" data-clip-input="${clip.id}" ${selected ? "checked" : ""} aria-label="Select ${clip.name}" style="position:absolute;opacity:0;pointer-events:none">
+              <span class="clip-check" aria-hidden="true">${checkSvg}</span>
+              <span class="clip-ratio">1×3 → 3×</span>
+              <img class="clip-thumb" src="${clip.thumb}" alt="" draggable="false">
+              <span class="clip-info" style="display:block">
+                <span class="clip-name" style="display:block">${clip.name}</span>
+                <span class="clip-meta" style="display:block">${clip.frames} frames · ${clip.duration}</span>
+              </span>
+            </label>`;
+        }).join("");
+
+        grid.querySelectorAll("input[data-clip-input]").forEach((input) => {
+          input.addEventListener("change", () => toggleClip(input.dataset.clipInput, input.checked));
+        });
+      }
+
+      function toggleClip(id, checked) {
+        if (checked) state.selected.add(id); else state.selected.delete(id);
+        renderAll();
+      }
+
+      function renderPresetList() {
+        const list = $("presetList");
+        list.innerHTML = PRESETS.map((preset) => {
+          const selected = preset.name === state.preset;
+          return `
+            <button class="preset-row ${selected ? "is-selected" : ""} ${preset.placeholder ? "is-placeholder" : ""}" type="button" role="option" aria-selected="${selected}" data-preset="${preset.name}">
+              <span>${preset.name}</span>
+              <svg class="row-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </button>`;
+        }).join("");
+        list.querySelectorAll("[data-preset]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (PRESETS.find((p) => p.name === button.dataset.preset)?.placeholder) {
+              toast("Pick a Profile Preset to set the color target.");
+              return;
+            }
+            state.preset = button.dataset.preset;
+            renderAll();
+          });
+        });
+      }
+
+      function renderStepTwoDetails() {
+        const preset = presetObject();
+        $("targetTitle").textContent = preset.placeholder ? "No preset yet" : preset.name;
+        $("targetSpace").textContent = preset.space;
+        $("targetCopy").textContent = preset.copy;
+        $("railPresetCaption").textContent = preset.placeholder ? "Choose a preset" : preset.name;
+        $("step3Preset").textContent = preset.placeholder ? "No preset" : preset.name;
+        $("step3PresetSpace").textContent = preset.space;
+      }
+
+      function renderStepThree() {
+        const clips = selectedClips();
+        const aspect = computeAspect();
+        $("step3ClipCount").textContent = `${clips.length} clip${clips.length === 1 ? "" : "s"}`;
+        $("step3FrameCount").textContent = `${clips.reduce((sum, clip) => sum + clip.frames, 0)} frames`;
+        $("aspectFlow").innerHTML = `
+          <div class="aspect-step"><small>Readout</small><strong>1×3</strong></div>
+          <span class="aspect-arrow" aria-hidden="true">→</span>
+          <div class="aspect-step"><small>Stretch</small><strong>3× width</strong></div>
+          <span class="aspect-arrow" aria-hidden="true">→</span>
+          <div class="aspect-step"><small>In Resolve</small><strong>${aspect.width.toLocaleString()} × ${aspect.height.toLocaleString()}</strong></div>`;
+        $("aspectHelp").textContent = aspect.lens === 1
+          ? "Detected from MLV readout"
+          : `Auto 3× + ${aspect.lens}× lens`;
+        $("railClipsCaption").textContent = `${state.selected.size} of ${CLIPS.length} selected`;
+      }
+
+      function renderAdvanced() {
+        const changed = advancedChanged();
+        const summaries = advancedSummary();
+        $("advancedToggle").setAttribute("aria-expanded", String(state.advancedOpen));
+        $("advancedPanel").hidden = !state.advancedOpen;
+        $("advancedBadge").hidden = !changed;
+        $("advancedBadge").textContent = "Changed";
+        $("advancedHint").textContent = changed ? summaries.join(" · ") : "RAW Correction, recipe, converter";
+        $("advancedHint").style.color = changed ? "#9cc1ff" : "";
+        $("advancedSummarySmall").textContent = changed ? summaries.join(" · ") : "No changes";
+        $("advancedSummarySmall").style.color = changed ? "var(--accent)" : "";
+        $("rawCorrectionEnabled").checked = state.rawCorrection;
+        $("dualIsoSwitch").setAttribute("aria-checked", String(state.dualIso));
+        $("chromaGroup").querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.chroma === state.chroma);
+        });
+        $("moreRawToggle").setAttribute("aria-expanded", String(state.moreRawOpen));
+        $("moreRawPanel").hidden = !state.moreRawOpen;
+        $("focusDotsSelect").value = state.focusDots;
+        $("badPixelsSelect").value = state.badPixels;
+        $("darkFrameSelect").value = state.darkFrame;
+        $("recipeName").textContent = state.recipe ? state.recipe : "None — MLV App defaults";
+      }
+
+      function renderRail() {
+        const preset = presetObject();
+        const activeStep = state.view === "form" ? state.step : 3;
+        const inFlow = state.view !== "form";
+        document.querySelectorAll(".step-tab").forEach((tab) => {
+          const step = Number(tab.dataset.step);
+          tab.classList.toggle("is-active", step === activeStep);
+          tab.classList.toggle("is-complete", step < activeStep);
+          tab.setAttribute("aria-selected", String(step === activeStep));
+          tab.disabled = inFlow || (step > 1 && state.selected.size === 0) || (step === 3 && preset.placeholder);
+        });
+        $("railClipsCaption").textContent = state.view === "done" ? "Imported" : `${state.selected.size} of ${CLIPS.length} selected`;
+        $("railPresetCaption").textContent = preset.placeholder ? "Choose a preset" : preset.name;
+        $("railSaveCaption").textContent = state.view === "done"
+          ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in Master`
+          : state.view === "progress"
+            ? "Converting…"
+            : (state.selected.size ? `${state.selected.size} clip${state.selected.size === 1 ? "" : "s"} ready` : "Choose clips first");
+        $("railStatusTitle").textContent = state.view === "progress" ? "MLV App working" : state.view === "done" ? "Import complete" : "MLV App ready";
+        $("railStatusSub").textContent = state.view === "progress"
+          ? "Writing CinemaDNG"
+          : state.view === "done"
+            ? `${selectedClips().length} clip${selectedClips().length === 1 ? "" : "s"} in Media Pool`
+            : "Connected on this Mac";
+      }
+
+      function renderView() {
+        const form = state.view === "form";
+        ["page1", "page2", "page3"].forEach((id, i) => {
+          const page = $(id);
+          const active = form && state.step === i + 1;
+          page.classList.toggle("is-active", active);
+          page.hidden = !active;
+        });
+        $("progressView").classList.toggle("is-active", state.view === "progress");
+        $("progressView").hidden = state.view !== "progress";
+        $("doneView").classList.toggle("is-active", state.view === "done");
+        $("doneView").hidden = state.view !== "done";
+        $("wizardFooter").hidden = state.view !== "form";
+        if (!form) return;
+        const back = $("backButton");
+        const next = $("nextButton");
+        back.style.visibility = state.step === 1 ? "hidden" : "visible";
+        back.disabled = state.step === 1;
+        if (state.step === 1) {
+          next.textContent = "Next: MLV App preset";
+          next.disabled = state.selected.size === 0;
+        } else if (state.step === 2) {
+          next.textContent = "Next: Save & import";
+          next.disabled = presetObject().placeholder;
+        } else {
+          next.innerHTML = 'Convert &amp; Import <span aria-hidden="true">→</span>';
+          next.disabled = state.selected.size === 0 || presetObject().placeholder;
+        }
+        $("footerNote").textContent = state.step === 1
+          ? "Your card is read-only. Files are written only to the save folder."
+          : state.step === 2
+            ? "Everything except the chosen Profile Preset remains at MLV App defaults."
+            : "Runs locally. No files are uploaded; Resolve imports into the current bin.";
+      }
+
+      function renderAll() {
+        renderClipGrid();
+        $("clipSelectionSummary").textContent = `${state.selected.size} of ${CLIPS.length} selected`;
+        $("emptySelection").hidden = state.selected.size !== 0;
+        renderPresetList();
+        renderStepTwoDetails();
+        renderStepThree();
+        renderAdvanced();
+        renderRail();
+        renderView();
+      }
+
+      function goStep(step) {
+        if (state.view !== "form") return;
+        if (step > 1 && state.selected.size === 0) return;
+        if (step > 2 && presetObject().placeholder) return;
+        state.step = Math.max(1, Math.min(3, step));
+        $("contentScroll").scrollTop = 0;
+        renderAll();
+      }
+
+      function resetToClipChoice() {
+        state.step = 1;
+        state.view = "form";
+        state.progress = 0;
+        $("contentScroll").scrollTop = 0;
+        renderAll();
+      }
+
+      document.querySelectorAll(".step-tab").forEach((tab) => {
+        tab.addEventListener("click", () => goStep(Number(tab.dataset.step)));
+      });
+
+      $("backButton").addEventListener("click", () => goStep(state.step - 1));
+      $("nextButton").addEventListener("click", () => {
+        if (state.step < 3) goStep(state.step + 1);
+        else startConversion();
+      });
+
+      $("selectAll").addEventListener("click", () => {
+        state.selected = new Set(CLIPS.map((clip) => clip.id));
+        renderAll();
+      });
+      $("selectNone").addEventListener("click", () => {
+        state.selected.clear();
+        renderAll();
+      });
+
+      $("changeFolder").addEventListener("click", () => toast("In Resolve this opens the macOS folder picker."));
+      $("changeSaveFolder").addEventListener("click", () => toast("In Resolve this opens the macOS folder picker."));
+
+      $("advancedToggle").addEventListener("click", () => {
+        state.advancedOpen = !state.advancedOpen;
+        renderAdvanced();
+        if (state.advancedOpen) {
+          requestAnimationFrame(() => $("advancedPanel").scrollIntoView({ block: "nearest", behavior: "smooth" }));
+        }
+      });
+      $("rawCorrectionEnabled").addEventListener("change", (event) => {
+        state.rawCorrection = event.target.checked;
+        renderAdvanced();
+      });
+      $("chromaGroup").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-chroma]");
+        if (!button) return;
+        state.chroma = button.dataset.chroma;
+        renderAdvanced();
+      });
+      $("dualIsoSwitch").addEventListener("click", () => {
+        state.dualIso = !state.dualIso;
+        renderAdvanced();
+      });
+      $("moreRawToggle").addEventListener("click", () => {
+        state.moreRawOpen = !state.moreRawOpen;
+        renderAdvanced();
+      });
+      $("focusDotsSelect").addEventListener("change", (event) => { state.focusDots = event.target.value; renderAdvanced(); });
+      $("badPixelsSelect").addEventListener("change", (event) => { state.badPixels = event.target.value; renderAdvanced(); });
+      $("darkFrameSelect").addEventListener("change", (event) => { state.darkFrame = event.target.value; renderAdvanced(); });
+      $("recipeToggle").addEventListener("click", () => {
+        state.recipe = state.recipe ? "" : "WarmGlow.marxml";
+        renderAdvanced();
+      });
+      $("resetAdvanced").addEventListener("click", () => {
+        state.rawCorrection = true;
+        state.chroma = "off";
+        state.dualIso = false;
+        state.focusDots = "Off";
+        state.badPixels = "Off";
+        state.darkFrame = "Off";
+        state.recipe = "";
+        renderAdvanced();
+        toast("Advanced reset to MLV App defaults.");
+      });
+
+      $("lensSelect").addEventListener("change", (event) => {
+        state.lens = event.target.value;
+        renderStepThree();
+      });
+
+      let conversionTimer = null;
+      function startConversion() {
+        if (state.selected.size === 0) return;
+        state.view = "progress";
+        state.progress = 0;
+        state.step = 3;
+        $("contentScroll").scrollTop = 0;
+        renderAll();
+        updateProgress(0);
+        let tick = 0;
+        clearInterval(conversionTimer);
+        conversionTimer = setInterval(() => {
+          tick += 1;
+          const pct = Math.min(100, tick * 5);
+          state.progress = pct;
+          updateProgress(pct);
+          if (pct >= 100) {
+            clearInterval(conversionTimer);
+            setTimeout(showDone, 350);
+          }
+        }, 150);
+      }
+
+      function currentClipForProgress(pct) {
+        const clips = selectedClips();
+        const total = clips.reduce((sum, clip) => sum + clip.frames, 0);
+        const frameTarget = Math.floor(total * pct / 100);
+        let sum = 0;
+        for (let i = 0; i < clips.length; i++) {
+          if (frameTarget < sum + clips[i].frames) {
+            return { clip: clips[i], index: i, localFrame: frameTarget - sum };
+          }
+          sum += clips[i].frames;
+        }
+        return { clip: clips[clips.length - 1], index: clips.length - 1, localFrame: clips[clips.length - 1].frames };
+      }
+
+      function updateProgress(pct) {
+        const clips = selectedClips();
+        const found = currentClipForProgress(pct);
+        $("progressClip").textContent = found.clip.name;
+        $("progressSub").textContent = `Clip ${found.index + 1} of ${clips.length} · ${found.localFrame} / ${found.clip.frames} frames`;
+        $("progressPct").textContent = `${pct}%`;
+        $("progressFill").style.width = `${pct}%`;
+        $("progressList").innerHTML = clips.map((clip, index) => {
+          const done = pct === 100 || index < found.index;
+          const working = pct < 100 && index === found.index;
+          const className = done ? "is-done" : working ? "is-working" : "";
+          const suffix = done ? " · imported" : working ? " · converting" : "";
+          return `<div class="progress-item ${className}"><span class="progress-dot"></span><span>${clip.name}${suffix}</span></div>`;
+        }).join("");
+      }
+
+      function showDone() {
+        state.view = "done";
+        $("contentScroll").scrollTop = 0;
+        $("doneTitle").textContent = `${selectedClips().length} clips imported`;
+        $("doneList").innerHTML = selectedClips().map((clip) => `<li><strong style="font-weight:590">${clip.name} <span>· ${clip.frames} DNG frames</span></strong><span>${clip.duration}</span></li>`).join("");
+        renderRail();
+        renderView();
+      }
+
+      $("goEditPage").addEventListener("click", () => toast("In Resolve this switches to the Edit page."));
+      $("convertMore").addEventListener("click", resetToClipChoice);
+
+      renderAll();
+      updateProgress(0);
+    })();
+  </script>
+</body>
+</html>
