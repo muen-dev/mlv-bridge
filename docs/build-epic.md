@@ -240,3 +240,11 @@ Prototype-only content stays in `design/`.
   updated README, CC BY-SA attribution, THIRD_PARTY_NOTICES, installed assets
   (cmp 0) and refreshed wizard screenshot. The earlier drop-recolor and Bridge
   Gate designs remain in git history / `design/app-icon/bridge-gate/`.
+- 2026-12-20 (sketch-based monogram): user supplied a square interlocking
+  outline M/L/V sketch. Extracted its dark outline + colored fill from the
+  screenshot via soft alpha, scaled it to 680 px wide, and composited it into
+  the reconstructed Resolve tile center (no longer a plain Arial wordmark).
+  Saved sketch source as `design/app-icon/source-sketch.webp`; regenerated all
+  sizes, `.iconset`, `AppIcon.icns`, `brand-mark.png` and preview sheet.
+  Updated CC BY-SA modification notes, README and THIRD_PARTY_NOTICES. Live
+  preview at 38 px passed; installed assets cmp 0.
