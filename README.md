@@ -183,6 +183,20 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
+## License
+
+Original MLV Bridge code and scripts are copyright © 2026 THUY QUANG PHAM and
+are licensed under the **GNU General Public License v3.0 or later**
+(`GPL-3.0-or-later`). See [LICENSE](LICENSE).
+
+The bundled MLV App helper is GPL-3.0; its source is at
+<https://github.com/muen-dev/MLV-App/tree/resolve-bridge>. The app icon is
+CC BY-SA 4.0. `WorkflowIntegration.node` is a Blackmagic Design SDK file and
+remains under its own SDK terms; these third-party components are not
+relicensed by the project license. See
+[THIRD_PARTY_NOTICES.md](workflow-plugin/com.muen.mlvbridge/THIRD_PARTY_NOTICES.md)
+and [design/app-icon/LICENSE.md](design/app-icon/LICENSE.md).
+
 ## Source and design docs
 
 - MLV App source fork: https://github.com/muen-dev/MLV-App/tree/resolve-bridge

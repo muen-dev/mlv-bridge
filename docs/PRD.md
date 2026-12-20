@@ -569,9 +569,9 @@ Resolve Studio
   source access. During development the installer still points at the
   workspace build; packaging this bundle is P0 before alpha.
 - **MLV App is GPL-3.0.** It is used as a separate executable through
-  `--batch`. This avoids copying its code into the permissively licensed bridge
-  and keeps MLV App's raw pipeline authoritative. The future repo/licence needs
-  an explicit decision.
+  `--batch`. This keeps MLV App's raw pipeline authoritative. The MLV Bridge
+  code itself is GPL-3.0-or-later (decided 2026-12-20); third-party notices and
+  the CC BY-SA 4.0 icon remain separately licensed.
 - **No MLVFS on macOS.** Magic-Lantern-Tools' Windows auto-ingest/MLVFS approach
   inspired the card scan; MLVFS's Mac path depends on old FUSE support.
 - **No codec work in the bridge.** Raw CDNG generation remains in MLV App;

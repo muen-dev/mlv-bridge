@@ -311,3 +311,7 @@ Prototype-only content stays in `design/`.
   Accepted), stapled; Gatekeeper says `accepted / Notarized Developer ID`.
   Payload checked: manifest/package 0.3.0, inner helper valid+stapled+accepted,
   installer syntax OK. SHA-256 `0298448cb49c9f5d43792fda99f96688b2c0ac1e5cb9751d57eea5d35c7c5c14`.
+- 2026-12-20: added the root project `LICENSE` as **GPL-3.0-or-later**
+  (copyright THUY QUANG PHAM), with explicit third-party carve-outs for the
+  MLV App helper, CC BY-SA 4.0 icon, and Blackmagic SDK node. Set the plugin
+  package SPDX field to `GPL-3.0-or-later` and updated the README/PRD notes.
