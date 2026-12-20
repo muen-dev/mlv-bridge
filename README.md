@@ -169,10 +169,12 @@ Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live
 The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
 Commons (1000×1000 source, CC BY-SA 4.0). The Resolve droplet cluster has been
 removed and replaced with a **reshaped M outline** based on the user’s final
-outline sketch. The fill is one continuous angular gradient across its seven
+vector outline (`design/app-icon/source-m-outline.svg`, supplied as
+`Frame 50.svg`). The fill is one continuous angular gradient across its seven
 enclosed parts: **green at the top, gold at lower-left, red at lower-right**,
-routed through yellow/orange. The dark outline strokes are kept intact, and the
-M is sized at the Resolve-matched 700 × 622 proportions.
+routed through yellow/orange. The dark outline strokes are kept intact. The M
+uses the SVG’s tile-relative scale and produces a 689 × 612 silhouette on the
+1000 px master.
 
 The navy interior was reconstructed from the surrounding tile background and
 the Resolve rainbow rim is preserved. See the size proof at
@@ -185,7 +187,9 @@ Files:
 - 1024 icon: `design/app-icon/icon-1024.png`
 - macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
 - MLV monogram 1000 px master: `design/app-icon/resolve-mlv-1000.png`
-- Final outline source: `design/app-icon/source-m-outline.webp`
+- Final outline source: `design/app-icon/source-m-outline.svg` (user-supplied
+  vector; rotated upright and mapped at its tile-relative scale)
+- Earlier screenshot trace: `design/app-icon/source-m-outline.webp`
 - Earlier triangle sketch: `design/app-icon/source-sketch.webp`
 - Unmodified source reference: `design/app-icon/resolve-studio-original.png`
 - Plugin assets: `assets/brand-mark.png`, `assets/icon-256.png`, `assets/AppIcon.icns`
