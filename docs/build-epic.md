@@ -263,3 +263,9 @@ Prototype-only content stays in `design/`.
   (cmp 0) and committed.
 - 2026-12-20: reduced the reshaped M inside the tile from 680 → 620 px wide
   for a little more margin. Rebuilt every icon raster and installed the set.
+- 2026-12-20: reoriented the M's shared three-color gradient to the Resolve
+  droplet arrangement — green at top, gold at lower-left, red at lower-right.
+  Used angular hue interpolation routed through yellow/orange so the
+  green-to-red transitions stay vivid instead of olive. Rebuilt every icon
+  raster/iconset/icns/brand mark/preview, verified 38 px wizard view, updated
+  docs, installed (cmp 0) and committed.

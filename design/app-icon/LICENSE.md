@@ -18,6 +18,8 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
   monogram so the M and V strokes are visible.
 - Reshaped the M outline using the user's follow-up sketch and filled its seven
   enclosed parts with the shared red-orange → gold → green three-stop gradient.
+- Reoriented that gradient to the Resolve droplet arrangement: green at the
+  top, gold at lower-left, red at lower-right.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

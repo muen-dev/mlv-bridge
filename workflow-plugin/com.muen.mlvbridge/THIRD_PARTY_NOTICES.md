@@ -34,7 +34,8 @@ by Blackmagic Design, sourced from Wikimedia Commons:
 Changes: the three droplets were removed, the navy interior was reconstructed
 from the surrounding tile, and the center was replaced with a reshaped M
 outline based on a user-supplied sketch. Its seven enclosed parts are filled
-with a red-orange → gold → green three-stop gradient. The image was resized
-into the macOS icon set. See `assets/ICON_LICENSE.md` for the full attribution.
+with a three-color gradient oriented like the Resolve droplets: green at top,
+gold at lower-left, red at lower-right. The image was resized into the macOS
+icon set. See `assets/ICON_LICENSE.md` for the full attribution.
 DaVinci Resolve is a trademark of Blackmagic Design; this project is not
 affiliated with or endorsed by Blackmagic Design.
