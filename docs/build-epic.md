@@ -285,3 +285,9 @@ Prototype-only content stays in `design/`.
   master, centered ≈25 px higher) and rebuilt the M-only two-object icon at
   that scale/position. Kept the droplets out of the final; only used the
   overlay as the proportion reference. Installed and committed.
+- 2026-12-20: user's next reference showed the larger M with one continuous
+  green → gold → red angular gradient rather than the two-object highlight
+  treatment. Adopted that look: 700 × 622, centered ≈25 px high, all seven
+  enclosed parts sharing the continuous gradient (green top, gold lower-left,
+  red lower-right), no per-object highlights. Rebuilt all icon assets,
+  preview and installed plugin; verified 38 px wizard view.
