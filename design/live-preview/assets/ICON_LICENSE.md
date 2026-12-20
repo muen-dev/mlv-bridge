@@ -31,6 +31,8 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
   (`Frame 50.svg`), used in its supplied orientation (the user’s intentional
   flip makes the M) and mapped at its tile-relative scale (689 × 612
   silhouette on the 1000 px master).
+- Added the SVG’s rounded-square wireframe outline around the tile and raised
+  the M 29.5 px so its top and bottom clearances are equal.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

@@ -174,7 +174,8 @@ vector outline (`design/app-icon/source-m-outline.svg`, supplied as
 enclosed parts: **green at the top, gold at lower-left, red at lower-right**,
 routed through yellow/orange. The dark outline strokes are kept intact. The M
 uses the SVG’s tile-relative scale and produces a 689 × 612 silhouette on the
-1000 px master.
+1000 px master. It is centered vertically inside the SVG’s rounded-square
+black wireframe, with equal top and bottom clearance.
 
 The navy interior was reconstructed from the surrounding tile background and
 the Resolve rainbow rim is preserved. See the size proof at

@@ -299,3 +299,8 @@ Prototype-only content stays in `design/`.
   make the M; kept the supplied orientation. Kept the current continuous
   angular green→gold→red gradient; rebuilt all icon assets, preview and
   installed plugin; verified the 38 px wizard view.
+- 2026-12-20: added the SVG's rounded-square black wireframe outline around
+  the tile, and moved the M up 29.5 px so its top and bottom clearances are
+  equal (194 px bounds each on the 1000 master, 187 px within the tile).
+  Rebuilt all icon assets, preview and installed plugin; verified the 38 px
+  wizard view.
