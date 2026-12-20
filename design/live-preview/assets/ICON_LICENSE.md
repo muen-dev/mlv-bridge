@@ -10,9 +10,10 @@ by **Blackmagic Design**, sourced from Wikimedia Commons:
 
 ## Changes
 
-- Recolored the three droplets into the MLV App logo palette: the top drop
-  became V green, the lower-left drop became L gold, and the lower-right drop
-  became M red-orange.
+- Removed the three droplet shapes, reconstructed the navy interior from the
+  surrounding tile background, and replaced the central region with an **MLV**
+  wordmark.
+- Colored the wordmark in the MLV App palette: M red-orange, L gold, V green.
 - Resampled the 1000×1000 master to the macOS icon sizes and generated the
   `.icns` / `.iconset` files.
 - Cropped a square brand-mark PNG for the wizard rail.

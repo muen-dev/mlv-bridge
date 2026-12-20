@@ -230,3 +230,13 @@ Prototype-only content stays in `design/`.
   plugin updated to `brand-mark.png`; 16–64 px both read as three MLV-colored
   droplets on the Resolve tile. In-wizard at 38 px saved as
   `design/wizard-live-step1-resolve-mlv.jpg`.
+- 2026-12-20 (final icon direction): removed the three Resolve droplets
+  entirely and replaced them with a large **MLV** wordmark. Reconstructed the
+  navy interior from the surrounding tile (polynomial background field) so the
+  droplet area is clean; kept the Resolve rainbow rim and glass edge. Wordmark:
+  sheared Arial Black, optical spacing equalized (pulled V left), M red-orange
+  / L gold / V green gradients, subtle drop shadow. Regenerated 1024 master,
+  sized PNGs, iconset, `AppIcon.icns`, 256 px `brand-mark.png`, preview sheet;
+  updated README, CC BY-SA attribution, THIRD_PARTY_NOTICES, installed assets
+  (cmp 0) and refreshed wizard screenshot. The earlier drop-recolor and Bridge
+  Gate designs remain in git history / `design/app-icon/bridge-gate/`.

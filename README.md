@@ -164,19 +164,18 @@ Raw option preview: [Step 2 — no preset / raw CinemaDNG](design/wizard-live-st
 Optional bake preview: [Step 2 — bake checked with caveats](design/wizard-live-step2-baked.jpg) ·
 [Step 3 — baked output summary](design/wizard-live-step3-baked.jpg).
 
-## App icon — Resolve tile, MLV palette
+## App icon — Resolve tile, MLV wordmark
 
 The active app icon uses the **DaVinci Resolve Studio** tile from Wikimedia
-Commons (1000×1000 source, CC BY-SA 4.0), with only its three droplets
-recolored to the MLV App logo palette while preserving the original glass
-shading and Resolve rainbow rim:
+Commons (1000×1000 source, CC BY-SA 4.0). The Resolve droplet cluster has been
+removed and replaced with an **MLV** wordmark in the MLV App palette:
 
-- top droplet → **V green**
-- lower-left droplet → **L gold**
-- lower-right droplet → **M red-orange**
+- **M** red-orange
+- **L** gold
+- **V** green
 
-This is the hue-preserving mapping; the droplets stay in their original
-positions. See the size proof at
+The navy interior was reconstructed from the surrounding tile background and
+the Resolve rainbow rim is preserved. See the size proof at
 [design/app-icon/preview.jpg](design/app-icon/preview.jpg) and the in-wizard
 38 px mark at
 [design/wizard-live-step1-resolve-mlv.jpg](design/wizard-live-step1-resolve-mlv.jpg).
@@ -185,7 +184,7 @@ Files:
 
 - 1024 icon: `design/app-icon/icon-1024.png`
 - macOS icon: `design/app-icon/AppIcon.icns` (and the `.iconset`)
-- Recolored 1000 px master: `design/app-icon/resolve-mlv-1000.png`
+- MLV wordmark 1000 px master: `design/app-icon/resolve-mlv-1000.png`
 - Unmodified source reference: `design/app-icon/resolve-studio-original.png`
 - Plugin assets: `assets/brand-mark.png`, `assets/icon-256.png`, `assets/AppIcon.icns`
 
