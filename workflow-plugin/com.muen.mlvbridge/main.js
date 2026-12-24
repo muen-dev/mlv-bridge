@@ -109,8 +109,8 @@ function findConverter(config = loadConfig()) {
     : path.join(__dirname, "engine", "MLV App.app");
   const candidates = [
     process.env.MLV_APP_BIN,
-    bundledHelper,
     config.mlv_app,
+    bundledHelper,
   ];
 
   if (process.platform === "darwin") {

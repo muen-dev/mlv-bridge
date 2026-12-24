@@ -45,6 +45,7 @@ const { converterFromValue, findConverter, detectCards, collectMlvFiles } = m.ex
   fs.writeFileSync(helper, 'test');
   assert.strictEqual(converterFromValue(helperDir).toLowerCase(), helper.toLowerCase());
   assert.strictEqual(findConverter({ mlv_app: helperDir }).toLowerCase(), helper.toLowerCase());
+  assert.strictEqual(findConverter({}).toLowerCase(), path.join(pluginDir, 'engine', 'MLVApp', 'MLVApp.exe').toLowerCase());
 
   const dcim = path.join(base, 'DCIM', '100CANON');
   fs.mkdirSync(dcim, { recursive: true });
