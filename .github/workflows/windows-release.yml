@@ -123,6 +123,29 @@ jobs:
           & $iscc "/DMyAppVersion=$version" "packaging\windows\MLV-Bridge.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Smoke-test silent installer
+        run: |
+          $exe = Get-ChildItem "$env:GITHUB_WORKSPACE\dist\MLV-Bridge-*-Windows-Setup.exe" | Select-Object -First 1
+          if (-not $exe) { throw 'No Windows installer found.' }
+          $dest = Join-Path $env:ProgramData 'Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins\com.muen.mlvbridge'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited $($p.ExitCode)" }
+          foreach ($name in @('main.js','preload.js','index.html','WorkflowIntegration.node','engine\MLVApp\MLVApp.exe')) {
+            if (-not (Test-Path (Join-Path $dest $name))) { throw "Installer payload missing $name" }
+          }
+          Get-ChildItem "$dest\engine\MLVApp" | Where-Object { $_.Name -match 'gcc|stdc\+\+|winpthread|gomp' } | Select-Object Name,Length | Format-Table -AutoSize
+          $sig = Get-AuthenticodeSignature (Join-Path $dest 'WorkflowIntegration.node')
+          if ($sig.Status -ne [System.Management.Automation.SignatureStatus]::Valid) { throw 'Installed SDK node signature invalid.' }
+          & (Join-Path $dest 'engine\MLVApp\MLVApp.exe') --batch --help *> $null
+          if ($LASTEXITCODE -ne 0) { throw "Installed MLVApp.exe --batch --help exited $LASTEXITCODE" }
+          $uninstall = Get-ChildItem (Join-Path $dest 'unins*.exe') -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $uninstall) { $uninstall = Get-ChildItem (Join-Path (Split-Path $dest -Parent) 'unins*.exe') -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          if ($uninstall) {
+            $u = Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+            if ($u.ExitCode -ne 0) { throw "Uninstaller exited $($u.ExitCode)" }
+          }
+          Write-Host 'Silent install + installed helper smoke test passed.'
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:

@@ -45,7 +45,7 @@ Source: "..\..\dist\windows-plugin\*"; DestDir: "{app}"; Flags: ignoreversion re
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then
+  if (CurStep = ssPostInstall) and not WizardSilent then
     MsgBox('MLV Bridge is installed.' + #13#10#13#10 +
       'Close and reopen DaVinci Resolve, then choose Workspace > Workflow Integrations > MLV Bridge.' + #13#10#13#10 +
       'DaVinci Resolve Studio is required for Workflow Integrations.', mbInformation, MB_OK);
