@@ -9,7 +9,7 @@ Requirements
 Install
 -------
 1. Close DaVinci Resolve.
-2. Run MLV-Bridge-v<VERSION>-Windows-Setup.exe.
+2. Run MLV-Bridge-v0.4.0-Windows-Setup.exe.
 3. Restart DaVinci Resolve.
 4. Open Workspace > Workflow Integrations > MLV Bridge.
 

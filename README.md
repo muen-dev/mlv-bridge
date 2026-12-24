@@ -4,9 +4,11 @@ An in-Resolve, three-step wizard that turns Magic Lantern `.MLV` clips into
 processed, edit-ready ProRes 4444 masters using MLV App's own engine, then
 imports them into the current Media Pool bin.
 
-**Latest release:** [v0.4.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.4.0) ·
-[download the signed, notarized DMG](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0.dmg) ·
-[release notes](docs/release-notes-v0.4.0.md)
+**Latest release:** [v0.4.0](https://github.com/muen-dev/mlv-bridge/releases/tag/v0.4.0) —
+[macOS DMG](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0.dmg)
+(signed and notarized) or
+[Windows installer](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0-Windows-Setup.exe)
+(x64, public beta). See [release notes](docs/release-notes-v0.4.0.md).
 
 MLV App is bundled inside MLV Bridge. Users install **one package** and never
 install or launch the MLV App app separately.
@@ -71,6 +73,26 @@ The DMG and its bundled MLV App helper are Developer ID signed (THUY QUANG
 PHAM, team 4Q6GC57QG4), notarized by Apple, and stapled. Gatekeeper reports
 `accepted` / `Notarized Developer ID`.
 
+### Windows (public beta)
+
+1. Close DaVinci Resolve and download
+   [MLV-Bridge-v0.4.0-Windows-Setup.exe](https://github.com/muen-dev/mlv-bridge/releases/download/v0.4.0/MLV-Bridge-v0.4.0-Windows-Setup.exe).
+2. Run the installer. It places the panel and bundled helper in
+   `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins\com.muen.mlvbridge`.
+3. Restart Resolve and open **Workspace → Workflow Integrations → MLV Bridge**.
+
+The Windows installer is not code-signed yet, so SmartScreen may warn about an
+unknown publisher. Check `SHA256SUMS.txt` before running it. The Windows build
+is currently a **public beta**: the MLV App helper’s headless CLI, the panel
+module and the installer are build-tested, but it has not yet been exercised
+inside a live Windows Resolve session. DaVinci Resolve Studio is required.
+
+The Windows helper is the MLV App fork built on branch
+`resolve-bridge-windows` with Qt 5.15.2 + MinGW 8.1. Windows card detection
+scans drive letters for `DCIM` folders. The panel source is shared with macOS;
+the Windows SDK addon is in `workflow-plugin/windows-sdk/` and is verified as
+Blackmagic-signed during the Windows build.
+
 ### From source
 
 From this folder run:
@@ -103,15 +125,18 @@ running `install.command`.
 
 ## Requirements
 
-- Apple silicon (arm64) macOS; the bundled MLV App helper is an arm64 build
-- Resolve Studio for the Workflow Integration panel (tested on Resolve Studio
-  21.1.0.14)
+- Apple silicon (arm64) macOS, or Windows 10/11 x64
+- Resolve Studio for the Workflow Integration panel (Mac build tested on Resolve
+  Studio 21.1.0.14; Windows build is a public beta awaiting live Resolve testing)
 - An open Resolve project with a current bin
-- Workflow Integrations are Studio-only; the Scripts-menu fallback still uses
-  the same bundled MLV App helper but writes raw CinemaDNG
+- Workflow Integrations are Studio-only; the macOS Scripts-menu fallback still
+  uses the same bundled Mac MLV App helper but writes raw CinemaDNG
 
 ## Current limits / release notes
 
+- **Windows is a public beta.** The helper and installer build successfully in
+  GitHub Actions, but this release has not been tested in a live Windows Resolve
+  session or on Windows camera hardware. The Windows installer is unsigned.
 - Step 2 offers both **Profile Preset → processed ProRes 4444** and **No preset
   — raw CinemaDNG**. The Scripts-menu fallback and headless CLI still expose the
   raw path separately.
