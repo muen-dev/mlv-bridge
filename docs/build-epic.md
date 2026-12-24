@@ -353,3 +353,13 @@ Prototype-only content stays in `design/`.
   install, installed helper CLI, and uninstall. The installer is unsigned and
   has not yet been exercised inside a live Windows Resolve session; it is
   labeled a public beta.
+
+
+- 2026-12-24: Refreshed Apple notarization credentials (`asuka-notary2`) and
+  rebuilt the v0.4.0 macOS DMG from the Windows-support source, carrying the
+  original signed/notarized MLV App helper. Submission
+  `6eab7489-15a3-498d-8074-d50673f97e84` was Accepted, stapled and Gatekeeper
+  reported `accepted` / `Notarized Developer ID`. New SHA-256
+  `561d9917e704aa23aad454bd8c69957545ddc573e4f62582f0fd6d17634020b3`.
+  The rebuilt DMG was payload-checked (JS syntax, installer syntax, embedded
+  helper signature/ticket) but not re-run in live Resolve.

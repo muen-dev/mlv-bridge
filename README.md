@@ -128,8 +128,9 @@ running `install.command`.
 ## Requirements
 
 - Apple silicon (arm64) macOS, or Windows 10/11 x64
-- Resolve Studio for the Workflow Integration panel (Mac build tested on Resolve
-  Studio 21.1.0.14; Windows build is a public beta awaiting live Resolve testing)
+- Resolve Studio for the Workflow Integration panel (the original Mac build was
+  tested on Resolve Studio 21.1.0.14; the rebuilt Mac and Windows packages have
+  not yet been re-run in live Resolve)
 - An open Resolve project with a current bin
 - Workflow Integrations are Studio-only; the macOS Scripts-menu fallback still
   uses the same bundled Mac MLV App helper but writes raw CinemaDNG
