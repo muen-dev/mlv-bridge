@@ -71,7 +71,7 @@ jobs:
           $exe = Join-Path $release 'MLVApp.exe'
           if (-not (Test-Path $exe)) { throw "MLVApp.exe was not produced at $exe" }
           $windeployqt = (Get-Command windeployqt).Source
-          & $windeployqt --release --no-translations --no-opengl-sw --compiler-runtime $exe
+          & $windeployqt --no-translations --no-opengl-sw --compiler-runtime $exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $toolBin = Split-Path ((Get-Command g++).Source)
           foreach ($name in @('libgomp-1.dll','libstdc++-6.dll','libgcc_s_seh-1.dll','libwinpthread-1.dll')) {
