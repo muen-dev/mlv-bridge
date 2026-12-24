@@ -73,8 +73,7 @@ Windows build checks passed on GitHub Actions Windows Server 2022:
 
 ## Verification and hashes
 
-- macOS DMG: Developer ID signed, notarized, stapled — Gatekeeper `accepted` / `Notarized Developer ID` (original v0.4.0 build).
-- Apple notary submission: `44d48117-a66d-450d-9887-f3aa3510aba4` (Accepted).
+- macOS DMG: Developer ID signed, notarized, stapled — Gatekeeper `accepted` / `Notarized Developer ID`.
 - Windows installer: built and smoke-tested in GitHub Actions run [51516336896](https://github.com/muen-dev/mlv-bridge/actions/runs/51516336896); unsigned public beta.
-- SHA-256 macOS DMG: `7dc580d21b2ec8b320873c5696fe82963af7928ab0c2c32307f76900c0e8311e`
-- SHA-256 Windows setup: `2c31581ad10c2fa4f002a2c042f3723bc604f26cbaffc62b3729ee397425fc74`
+
+Checksums for the published DMG and Windows installer are in `SHA256SUMS.txt` on the GitHub release.
