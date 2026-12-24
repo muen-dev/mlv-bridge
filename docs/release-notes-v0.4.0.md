@@ -49,6 +49,19 @@ publisher warning; verify the SHA-256 before running. Windows is a **public
 beta**: helper CLI, panel module, installer signing status and packaging are
 build-tested, but a live Windows Resolve install is still to be verified.
 
+Windows build checks passed on GitHub Actions Windows Server 2022:
+
+- Authenticode verified for the Blackmagic-signed Windows SDK
+  `WorkflowIntegration.node`.
+- MLVApp.exe `--batch --help` exits successfully and exposes the headless
+  `--thumbnail`, `--export-video`, and `--bake-stretch` flags.
+- The Windows panel smoke test covers helper lookup, path handling, the
+  configured helper override, and bundled helper fallback.
+- The Inno Setup installer passes `/VERYSILENT`, installs into the Resolve
+  Workflow Integration Plugins folder with 64-bit runtime DLLs, and the
+  installed helper runs `--batch --help`. The installer then uninstalls
+  cleanly.
+
 ## Notes
 
 - MLV App is GPL-3.0; source is at
@@ -57,3 +70,11 @@ build-tested, but a live Windows Resolve install is still to be verified.
 - DaVinci Resolve is a trademark of Blackmagic Design. This project is not
   affiliated with or endorsed by Blackmagic Design.
 - See `README.md` for requirements, the raw-DNG limitation, and usage.
+
+## Verification and hashes
+
+- macOS DMG: Developer ID signed, notarized, stapled — Gatekeeper `accepted` / `Notarized Developer ID` (original v0.4.0 build).
+- Apple notary submission: `44d48117-a66d-450d-9887-f3aa3510aba4` (Accepted).
+- Windows installer: built and smoke-tested in GitHub Actions run [51516336896](https://github.com/muen-dev/mlv-bridge/actions/runs/51516336896); unsigned public beta.
+- SHA-256 macOS DMG: `7dc580d21b2ec8b320873c5696fe82963af7928ab0c2c32307f76900c0e8311e`
+- SHA-256 Windows setup: `2c31581ad10c2fa4f002a2c042f3723bc604f26cbaffc62b3729ee397425fc74`

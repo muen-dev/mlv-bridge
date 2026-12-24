@@ -340,3 +340,16 @@ Prototype-only content stays in `design/`.
   `accepted / Notarized Developer ID`. Payload verified: manifest/package
   0.4.0, cancel code present, inner helper valid+stapled+accepted, installer
   syntax OK. SHA-256 `7dc580d21b2ec8b320873c5696fe82963af7928ab0c2c32307f76900c0e8311e`.
+
+
+- 2026-12-24: Added the **Windows public-beta build** to v0.4.0. Built the
+  Windows MLV App helper from `resolve-bridge-windows` with Qt 5.15.2 + MinGW
+  8.1 (fixed Clang-only preprocessor/SIMD guards, OpenMP SIMD clauses rejected
+  by GCC 8, a missing `<cmath>` include, and the Qt 5.15 windeployqt
+  `--release` bug). Added Windows helper lookup, drive-letter DCIM detection,
+  and backslash-safe renderer paths. Added the Blackmagic-signed Windows
+  `WorkflowIntegration.node` and an Inno Setup installer. GitHub Actions run
+  `51516336896` verified the signature, helper CLI, panel module, silent
+  install, installed helper CLI, and uninstall. The installer is unsigned and
+  has not yet been exercised inside a live Windows Resolve session; it is
+  labeled a public beta.

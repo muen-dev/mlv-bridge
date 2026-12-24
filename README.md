@@ -91,7 +91,9 @@ The Windows helper is the MLV App fork built on branch
 `resolve-bridge-windows` with Qt 5.15.2 + MinGW 8.1. Windows card detection
 scans drive letters for `DCIM` folders. The panel source is shared with macOS;
 the Windows SDK addon is in `workflow-plugin/windows-sdk/` and is verified as
-Blackmagic-signed during the Windows build.
+Blackmagic-signed during the Windows build. The Windows workflow also verifies
+that the setup `.exe` silently installs the correct plugin folder and that the
+installed helper runs `--batch --help`.
 
 ### From source
 
