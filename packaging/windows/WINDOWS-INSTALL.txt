@@ -1,0 +1,25 @@
+MLV Bridge for Windows
+======================
+
+Requirements
+------------
+- Windows 10/11 x64
+- DaVinci Resolve Studio (Workflow Integrations are a Studio feature)
+
+Install
+-------
+1. Close DaVinci Resolve.
+2. Run MLV-Bridge-v<VERSION>-Windows-Setup.exe.
+3. Restart DaVinci Resolve.
+4. Open Workspace > Workflow Integrations > MLV Bridge.
+
+The installer places the Electron panel and the bundled MLV App Windows helper in:
+  %PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins\com.muen.mlvbridge
+
+The Windows installer is not code-signed, so Windows SmartScreen may show an
+unknown-publisher warning. Verify the SHA-256 against SHA256SUMS.txt before
+running it.
+
+MLV App is GPL-3.0. Source: https://github.com/muen-dev/MLV-App (resolve-bridge-windows branch).
+MLV Bridge is an independent project, not affiliated with Canon, Magic Lantern
+or Blackmagic Design.
