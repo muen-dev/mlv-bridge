@@ -136,8 +136,10 @@ jobs:
           Get-ChildItem "$dest\engine\MLVApp" | Where-Object { $_.Name -match 'gcc|stdc\+\+|winpthread|gomp' } | Select-Object Name,Length | Format-Table -AutoSize
           $sig = Get-AuthenticodeSignature (Join-Path $dest 'WorkflowIntegration.node')
           if ($sig.Status -ne [System.Management.Automation.SignatureStatus]::Valid) { throw 'Installed SDK node signature invalid.' }
-          & (Join-Path $dest 'engine\MLVApp\MLVApp.exe') --batch --help *> $null
-          if ($LASTEXITCODE -ne 0) { throw "Installed MLVApp.exe --batch --help exited $LASTEXITCODE" }
+          $helpOut = Join-Path $env:RUNNER_TEMP 'installed-mlvapp-help.txt'
+          $helpErr = Join-Path $env:RUNNER_TEMP 'installed-mlvapp-help.err'
+          $run = Start-Process -FilePath (Join-Path $dest 'engine\MLVApp\MLVApp.exe') -ArgumentList '--batch','--help' -Wait -PassThru -RedirectStandardOutput $helpOut -RedirectStandardError $helpErr
+          if ($run.ExitCode -ne 0) { Get-Content $helpOut,$helpErr -ErrorAction SilentlyContinue; throw "Installed MLVApp.exe --batch --help exited $($run.ExitCode)" }
           $uninstall = Get-ChildItem (Join-Path $dest 'unins*.exe') -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $uninstall) { $uninstall = Get-ChildItem (Join-Path (Split-Path $dest -Parent) 'unins*.exe') -ErrorAction SilentlyContinue | Select-Object -First 1 }
           if ($uninstall) {
