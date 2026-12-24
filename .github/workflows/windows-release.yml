@@ -97,7 +97,7 @@ jobs:
           $plugin = "$env:GITHUB_WORKSPACE\workflow-plugin\com.muen.mlvbridge"
           $stage = "$env:GITHUB_WORKSPACE\dist\windows-plugin"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item "$plugin\main.js","$plugin\preload.js","$plugin\renderer.js","$plugin\index.html","$plugin\styles.css","$plugin\package.json","$plugin\manifest.xml","$plugin\LICENSE","$plugin\LICENSE-MLV-App.txt","$plugin\THIRD_PARTY_NOTICES.md" $stage -Force
+          Copy-Item "$plugin\main.js","$plugin\preload.js","$plugin\renderer.js","$plugin\index.html","$plugin\styles.css","$plugin\package.json","$plugin\manifest.xml","$plugin\LICENSE-MLV-App.txt","$plugin\THIRD_PARTY_NOTICES.md" $stage -Force
           Copy-Item "$env:GITHUB_WORKSPACE\README.md","$env:GITHUB_WORKSPACE\packaging\windows\WINDOWS-INSTALL.txt" $stage -Force
           Copy-Item "$plugin\assets" "$stage\assets" -Recurse -Force
           Copy-Item "$env:GITHUB_WORKSPACE\workflow-plugin\windows-sdk\WorkflowIntegration.node" "$stage\WorkflowIntegration.node" -Force
