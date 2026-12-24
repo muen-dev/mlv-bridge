@@ -65,6 +65,7 @@
     previewToken: 0,
     doneSummary: null,
     lastErrors: [],
+    platform: "",
   };
 
   let toastTimer = null;
@@ -165,14 +166,17 @@
 
   function folderLabel() {
     if (!state.folder) return "";
-    const parts = state.folder.split("/").filter(Boolean);
-    if (state.folder.startsWith("/Volumes/") && parts.length >= 2) return parts[1];
+    const normalized = String(state.folder).replace(/\\/g, "/");
+    const parts = normalized.split("/").filter(Boolean);
+    if (normalized.startsWith("/Volumes/") && parts.length >= 2) return parts[1];
+    if (/^[A-Za-z]:\//.test(normalized)) return normalized.slice(0, 2);
     return parts[parts.length - 1] || state.folder;
   }
 
   function dirname(filePath) {
-    const at = String(filePath).lastIndexOf("/");
-    return at > 0 ? String(filePath).slice(0, at) : String(filePath);
+    const value = String(filePath);
+    const at = Math.max(value.lastIndexOf("/"), value.lastIndexOf("\\"));
+    return at > 0 ? value.slice(0, at) : value;
   }
 
   // ---------------------------------------------------------------------
@@ -384,7 +388,7 @@
     $("focusDotsSelect").value = state.focusDots;
     $("badPixelsSelect").value = state.badPixels;
     $("darkFrameSelect").value = state.darkFrame;
-    $("recipeName").textContent = state.receipt ? state.receipt.split("/").pop() : "None — MLV App defaults";
+    $("recipeName").textContent = state.receipt ? state.receipt.split(/[\\/]/).pop() : "None — MLV App defaults";
     $("converterLine").textContent = state.converter ? "Converter: MLV App · connected" : "Converter: MLV App not found";
   }
 
@@ -521,7 +525,7 @@
       document.querySelector(".status-dot").style.background = "";
     } else {
       $("railStatusTitle").textContent = "MLV App ready";
-      $("railStatusSub").textContent = "Connected on this Mac";
+      $("railStatusSub").textContent = state.platform === "win32" ? "Connected on this PC" : "Connected on this Mac";
       document.querySelector(".status-dot").style.background = "";
     }
   }
@@ -1130,6 +1134,7 @@
       state.outputDir = initial.outputDir || "";
       state.receipt = initial.receipt || "";
       state.converter = initial.converter || "";
+      state.platform = initial.platform || "";
       if (initial.lens) {
         state.lens = String(initial.lens);
         $("lensSelect").value = state.lens;

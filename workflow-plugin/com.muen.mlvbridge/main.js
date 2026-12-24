@@ -90,8 +90,12 @@ function converterFromValue(value) {
   if (candidate.startsWith("~")) candidate = path.join(os.homedir(), candidate.slice(1));
   candidate = path.resolve(candidate);
   try {
-    if (fs.statSync(candidate).isDirectory() && candidate.toLowerCase().endsWith(".app")) {
-      candidate = path.join(candidate, "Contents", "MacOS", "MLV App");
+    if (fs.statSync(candidate).isDirectory()) {
+      if (candidate.toLowerCase().endsWith(".app")) {
+        candidate = path.join(candidate, "Contents", "MacOS", "MLV App");
+      } else if (process.platform === "win32") {
+        candidate = path.join(candidate, "MLVApp.exe");
+      }
     }
   } catch (_error) {
     // Let the existence check below decide whether this is usable.
@@ -100,16 +104,27 @@ function converterFromValue(value) {
 }
 
 function findConverter(config = loadConfig()) {
-  const bundledHelper = path.join(__dirname, "engine", "MLV App.app");
+  const bundledHelper = process.platform === "win32"
+    ? path.join(__dirname, "engine", "MLVApp", "MLVApp.exe")
+    : path.join(__dirname, "engine", "MLV App.app");
   const candidates = [
     process.env.MLV_APP_BIN,
     bundledHelper,
     config.mlv_app,
-    "/Applications/MLV App.app",
-    path.join(os.homedir(), "Applications", "MLV App.app"),
-  ].filter(Boolean);
+  ];
 
-  for (const value of candidates) {
+  if (process.platform === "darwin") {
+    candidates.push(
+      "/Applications/MLV App.app",
+      path.join(os.homedir(), "Applications", "MLV App.app")
+    );
+  } else if (process.platform === "win32") {
+    for (const base of [process.env.ProgramFiles, process.env["ProgramFiles(x86)"]]) {
+      if (base) candidates.push(path.join(base, "MLVApp", "MLVApp.exe"));
+    }
+  }
+
+  for (const value of candidates.filter(Boolean)) {
     const candidate = converterFromValue(value);
     try {
       if (!candidate || !fs.statSync(candidate).isFile()) continue;
@@ -146,22 +161,38 @@ function collectMlvFiles(directory, depth = 0, found = []) {
  * workflow: look only in DCIM folders on mounted volumes, never run a broad
  * recursive scan across the whole machine. */
 function detectCards() {
-  if (process.platform !== "darwin") return [];
   const cards = [];
-  let entries;
-  try {
-    entries = fs.readdirSync("/Volumes", { withFileTypes: true });
-  } catch (_error) {
-    return cards;
-  }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
-    const mount = path.join("/Volumes", entry.name);
-    const dcim = path.join(mount, "DCIM");
-    if (!fs.existsSync(dcim)) continue;
-    const files = collectMlvFiles(dcim);
-    if (files.length > 0) {
-      cards.push({ volume: entry.name, files });
+
+  if (process.platform === "darwin") {
+    let entries;
+    try {
+      entries = fs.readdirSync("/Volumes", { withFileTypes: true });
+    } catch (_error) {
+      return cards;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+      const mount = path.join("/Volumes", entry.name);
+      const dcim = path.join(mount, "DCIM");
+      if (!fs.existsSync(dcim)) continue;
+      const files = collectMlvFiles(dcim);
+      if (files.length > 0) cards.push({ volume: entry.name, files });
+    }
+  } else if (process.platform === "win32") {
+    // Cards appear as drive letters (for example E:\). Check their DCIM
+    // folders only, matching the Mac-side volume scan above.
+    for (let code = 65; code <= 90; code++) {
+      const drive = String.fromCharCode(code) + ":";
+      const mount = drive + "\\";
+      try {
+        if (!fs.statSync(mount).isDirectory()) continue;
+      } catch (_error) {
+        continue;
+      }
+      const dcim = path.join(mount, "DCIM");
+      if (!fs.existsSync(dcim)) continue;
+      const files = collectMlvFiles(dcim);
+      if (files.length > 0) cards.push({ volume: drive, files });
     }
   }
   return cards;
@@ -854,6 +885,7 @@ function registerIpcHandlers() {
       outputDir: config.output_dir || defaultOutputDir(),
       receipt: config.receipt || "",
       converter: findConverter(config),
+      platform: process.platform,
     };
   });
 
@@ -941,7 +973,7 @@ function registerIpcHandlers() {
     const defaultPath =
       cards.length > 0
         ? path.dirname(cards[0].files[0])
-        : path.join(os.homedir(), "Movies");
+        : path.join(os.homedir(), process.platform === "win32" ? "Videos" : "Movies");
     const result = await dialog.showOpenDialog(mainWindow, {
       title: "Choose MLV clips",
       defaultPath,
@@ -984,8 +1016,8 @@ function registerIpcHandlers() {
 
   ipcMain.handle("mlv:chooseConverter", async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: "Locate MLV App.app or its executable",
-      defaultPath: "/Applications",
+      title: process.platform === "win32" ? "Locate MLVApp.exe" : "Locate MLV App.app or its executable",
+      defaultPath: process.platform === "win32" ? (process.env.ProgramFiles || os.homedir()) : "/Applications",
       properties: ["openFile"],
       buttonLabel: "Use MLV App",
     });
